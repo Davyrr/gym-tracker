@@ -1,0 +1,19 @@
+# Render Blueprint: one-click deploy of the web app + a free PostgreSQL database.
+# In Render: New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: gym-tracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gym-tracker-db
+          property: connectionString
+
+databases:
+  - name: gym-tracker-db
+    plan: free

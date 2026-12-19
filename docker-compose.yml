@@ -1,0 +1,35 @@
+# Local development: Django + PostgreSQL.
+#   docker compose up --build
+# Then open http://localhost:8000
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gymtracker
+      POSTGRES_USER: gymtracker
+      POSTGRES_PASSWORD: gymtracker
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gymtracker"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DJANGO_DEBUG: "1"
+      DATABASE_URL: postgres://gymtracker:gymtracker@db:5432/gymtracker
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    user: root
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

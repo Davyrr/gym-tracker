@@ -1,0 +1,14 @@
+<p class="mb-2 text-sm text-slate-500">{{ exercises|length }} exercise{{ exercises|length|pluralize }}</p>
+<ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+  {% for exercise in exercises %}
+    <li class="flex items-center justify-between px-4 py-3">
+      <span class="font-medium">
+        {{ exercise.name }}
+        {% if exercise.is_custom %}<span class="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-700">custom</span>{% endif %}
+      </span>
+      <span class="text-sm text-slate-500">{{ exercise.get_muscle_group_display }} · {{ exercise.get_equipment_display }}</span>
+    </li>
+  {% empty %}
+    <li class="px-4 py-6 text-center text-sm text-slate-500">No exercises match your search.</li>
+  {% endfor %}
+</ul>

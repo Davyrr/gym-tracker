@@ -1,0 +1,16 @@
+<form method="post" action="{% url 'exercise_create' %}"
+      hx-post="{% url 'exercise_create' %}" hx-swap="outerHTML"
+      class="grid gap-3 sm:grid-cols-3">
+  {% csrf_token %}
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+  <div class="sm:col-span-3">
+    <button type="submit"
+            class="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700">Add exercise</button>
+  </div>
+</form>

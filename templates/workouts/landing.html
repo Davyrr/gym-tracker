@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-12 text-center">
+  <h1 class="text-4xl font-bold tracking-tight">Lift smarter, not just heavier.</h1>
+  <p class="mx-auto mt-4 max-w-xl text-lg text-slate-600">
+    Log your workouts in seconds and get a suggestion for your next session,
+    based on what you actually lifted.
+  </p>
+  <div class="mt-8 flex justify-center gap-3">
+    <a href="{% url 'signup' %}"
+       class="rounded-lg bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700">Get started</a>
+    <a href="{% url 'login' %}"
+       class="rounded-lg border border-slate-300 px-5 py-2.5 font-medium hover:bg-white">Log in</a>
+  </div>
+</section>
+{% endblock %}
