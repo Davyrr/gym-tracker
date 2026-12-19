@@ -1,60 +1,57 @@
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from decimal import Decimal
 
-from .forms import ExerciseForm
-from .models import Exercise, MuscleGroup
+from django.db.models import Count, DecimalField, F, Sum, Value
+from django.db.models.functions import Coalesce
+from rest_framework import generics
+from rest_framework.decorators import api_view
+from rest_framework.request import Request
+from rest_framework.response import Response
 
-
-def home(request):
-    if not request.user.is_authenticated:
-        return render(request, "workouts/landing.html")
-    recent_workouts = request.user.workouts.prefetch_related("sets")[:5]
-    return render(request, "workouts/dashboard.html", {"recent_workouts": recent_workouts})
+from .models import Equipment, Exercise, MuscleGroup, Workout
+from .serializers import ExerciseSerializer, WorkoutSummarySerializer
 
 
-@login_required
-def exercise_list(request):
-    exercises = Exercise.objects.available_to(request.user)
+class ExerciseListCreate(generics.ListCreateAPIView):
+    """GET: built-in + the user's custom exercises (?q=search&muscle=group).
+    POST: create a custom exercise owned by the user."""
 
-    query = request.GET.get("q", "").strip()
-    muscle = request.GET.get("muscle", "")
-    if query:
-        exercises = exercises.filter(name__icontains=query)
-    if muscle in MuscleGroup.values:
-        exercises = exercises.filter(muscle_group=muscle)
+    serializer_class = ExerciseSerializer
 
-    context = {
-        "exercises": exercises,
-        "query": query,
-        "muscle": muscle,
-        "muscle_groups": MuscleGroup.choices,
-        "form": ExerciseForm(user=request.user),
-    }
-    # HTMX requests (live search / filter) only need the list itself.
-    if request.headers.get("HX-Request") and request.headers.get("HX-Target") == "exercise-results":
-        return render(request, "workouts/partials/exercise_results.html", context)
-    return render(request, "workouts/exercise_list.html", context)
+    def get_queryset(self):
+        exercises = Exercise.objects.available_to(self.request.user)
+        query = self.request.query_params.get("q", "").strip()
+        muscle = self.request.query_params.get("muscle", "")
+        if query:
+            exercises = exercises.filter(name__icontains=query)
+        if muscle in MuscleGroup.values:
+            exercises = exercises.filter(muscle_group=muscle)
+        return exercises
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
 
-@login_required
-@require_http_methods(["POST"])
-def exercise_create(request):
-    form = ExerciseForm(request.POST, user=request.user)
-    if form.is_valid():
-        exercise = form.save()
-        messages.success(request, f"Added “{exercise.name}”.")
-        if request.headers.get("HX-Request"):
-            response = render(
-                request,
-                "workouts/partials/exercise_form.html",
-                {"form": ExerciseForm(user=request.user)},
-            )
-            response["HX-Trigger"] = "exerciseCreated"
-            return response
-        return redirect("exercise_list")
+@api_view(["GET"])
+def exercise_choices(request: Request) -> Response:
+    """Muscle groups and equipment types, so the frontend never hardcodes them."""
 
-    if request.headers.get("HX-Request"):
-        return render(request, "workouts/partials/exercise_form.html", {"form": form}, status=422)
-    return redirect("exercise_list")
+    def as_options(choices):
+        return [{"value": value, "label": label} for value, label in choices.choices]
+
+    return Response({"muscle_groups": as_options(MuscleGroup), "equipment": as_options(Equipment)})
+
+
+class WorkoutList(generics.ListAPIView):
+    """The user's workouts, newest first, with set count and volume."""
+
+    serializer_class = WorkoutSummarySerializer
+
+    def get_queryset(self):
+        return Workout.objects.filter(user=self.request.user).annotate(
+            set_count=Count("sets"),
+            volume=Coalesce(
+                Sum(F("sets__weight_kg") * F("sets__reps"), output_field=DecimalField()),
+                Value(Decimal("0")),
+                output_field=DecimalField(),
+            ),
+        )

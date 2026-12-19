@@ -9,6 +9,10 @@ db.sqlite3
 staticfiles/
 media/
 
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
 # Env & secrets
 .env
 

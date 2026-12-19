@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
+from rest_framework.test import APIClient
 
 
 @pytest.fixture
@@ -13,6 +14,11 @@ def other_user(db):
 
 
 @pytest.fixture
-def auth_client(client, user):
-    client.force_login(user)
-    return client
+def api_client():
+    return APIClient()
+
+
+@pytest.fixture
+def auth_client(api_client, user):
+    api_client.force_login(user)
+    return api_client

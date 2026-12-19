@@ -1,9 +1,16 @@
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+
+from .spa import spa
+
+api_patterns = [
+    path("auth/", include("accounts.urls")),
+    path("", include("workouts.urls")),
+]
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("accounts/", include("accounts.urls")),
-    path("accounts/", include("django.contrib.auth.urls")),
-    path("", include("workouts.urls")),
+    path("api/", include(api_patterns)),
+    # Everything else is a React route (/, /login, /exercises, ...).
+    re_path(r"^(?!api/|admin/|static/).*$", spa, name="spa"),
 ]
