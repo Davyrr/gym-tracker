@@ -74,6 +74,19 @@ class WorkoutSetSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["order"]
 
+    def validate_exercise(self, exercise: Exercise) -> Exercise:
+        # Built-in exercises, or the user's own custom ones; never someone else's.
+        user = self.context["request"].user
+        if not Exercise.objects.available_to(user).filter(id=exercise.id).exists():
+            raise serializers.ValidationError("Unknown exercise.")
+        return exercise
+
+
+class PreviousSetSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = WorkoutSet
+        fields = ["weight_kg", "reps", "rpe"]
+
 
 class WorkoutDetailSerializer(DurationMixin, serializers.ModelSerializer):
     is_active = serializers.BooleanField(read_only=True)

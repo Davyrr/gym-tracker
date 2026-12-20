@@ -58,7 +58,14 @@ In development, the Vite dev server (hot reload) proxies `/api` to Django.
 | GET | `/api/exercises/?q=&muscle=` | Built-in + your custom exercises |
 | POST | `/api/exercises/` | Create a custom exercise |
 | GET | `/api/exercises/choices/` | Muscle groups and equipment options |
-| GET | `/api/workouts/` | Your workouts with set count and volume |
+| GET | `/api/exercises/:id/last-performance/` | Your sets from the last workout with this exercise |
+| GET | `/api/workouts/` | Your workouts with times, duration, set count and volume |
+| POST | `/api/workouts/` | Start a workout (409 if one is already in progress) |
+| GET | `/api/workouts/active/` | The workout in progress, to resume it (or `null`) |
+| GET, PATCH, DELETE | `/api/workouts/:id/` | A workout with its sets; edit notes; discard |
+| POST | `/api/workouts/:id/finish/` | Finish a workout |
+| POST | `/api/workouts/:id/sets/` | Log a set (weight, reps, optional RPE) |
+| PATCH, DELETE | `/api/sets/:id/` | Fix or remove a set |
 
 ## Getting started
 
@@ -134,6 +141,8 @@ User ─┬─< Workout ─< WorkoutSet >─ Exercise
 - [x] **Week 1: Foundation.** Auth, models, exercise library, CI, Docker, deployment
 - [x] **Week 1.5: React + TypeScript.** Moved the UI to a typed SPA on a REST API
 - [ ] **Week 2: Logging.** Start a workout, add and edit sets, workout history
+  - [x] API: workouts with start/finish times, sets, last performance
+  - [ ] Logging screen, rest timer, history pages
 - [ ] **Week 3: The smart parts.** Progressive overload engine, e1RM charts, PRs, volume stats
 - [ ] **Week 4: Polish and ship.** Mobile UX, demo account, screenshots
 

@@ -68,5 +68,22 @@ export interface WorkoutDetail {
   sets: WorkoutSet[];
 }
 
+export interface NewWorkoutSet {
+  exercise: number;
+  weight_kg: string;
+  reps: number;
+  rpe?: string | null;
+}
+
+export interface PreviousSet {
+  weight_kg: string;
+  reps: number;
+  rpe: string | null;
+}
+
+export interface LastPerformance {
+  last: { workout_id: number; date: string; sets: PreviousSet[] } | null;
+}
+
 /** DRF validation errors: field name -> messages. */
 export type FieldErrors = Record<string, string[]>;

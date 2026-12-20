@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, DecimalField, F, Prefetch, Sum, Value
+from django.db.models import Count, DecimalField, F, Max, Prefetch, Sum, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
@@ -12,7 +12,9 @@ from rest_framework.response import Response
 from .models import Equipment, Exercise, MuscleGroup, Workout, WorkoutSet
 from .serializers import (
     ExerciseSerializer,
+    PreviousSetSerializer,
     WorkoutDetailSerializer,
+    WorkoutSetSerializer,
     WorkoutSummarySerializer,
 )
 
@@ -132,3 +134,58 @@ def finish_workout(request: Request, pk: int) -> Response:
         )
     workout.finish()
     return Response(WorkoutDetailSerializer(workout).data)
+
+
+# ---- Sets ------------------------------------------------------------------
+
+
+class WorkoutSetCreate(generics.CreateAPIView):
+    """POST a set to one of the user's workouts; it goes to the end of the list."""
+
+    serializer_class = WorkoutSetSerializer
+
+    def perform_create(self, serializer):
+        workout = get_object_or_404(Workout, pk=self.kwargs["pk"], user=self.request.user)
+        with transaction.atomic():
+            # Lock the workout row so two quick taps can't get the same position.
+            Workout.objects.select_for_update().filter(pk=workout.pk).first()
+            last = workout.sets.aggregate(last=Max("order"))["last"]
+            serializer.save(workout=workout, order=(last or 0) + 1)
+
+
+class WorkoutSetDetail(generics.RetrieveUpdateDestroyAPIView):
+    """PATCH a set (fix a typo) or DELETE it."""
+
+    serializer_class = WorkoutSetSerializer
+    http_method_names = ["get", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        return WorkoutSet.objects.filter(workout__user=self.request.user).select_related("exercise")
+
+
+@api_view(["GET"])
+def last_performance(request: Request, pk: int) -> Response:
+    """The sets from the most recent workout that included this exercise, so the
+    app can show "Last time: 80 kg × 8, 8, 7" and pre-fill the weight.
+
+    ?exclude_workout=<id> skips the workout you're logging right now."""
+    exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=pk)
+    workouts = Workout.objects.filter(user=request.user, sets__exercise=exercise)
+    exclude = request.query_params.get("exclude_workout", "")
+    if exclude.isdigit():
+        workouts = workouts.exclude(pk=int(exclude))
+
+    previous = workouts.order_by("-started_at").distinct().first()
+    if previous is None:
+        return Response({"last": None})
+
+    sets = previous.sets.filter(exercise=exercise).order_by("order", "id")
+    return Response(
+        {
+            "last": {
+                "workout_id": previous.id,
+                "date": previous.date,
+                "sets": PreviousSetSerializer(sets, many=True).data,
+            }
+        }
+    )
