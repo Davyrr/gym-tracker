@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -59,3 +60,35 @@ def test_workout_total_volume(workout, bench):
     WorkoutSet.objects.create(workout=workout, exercise=bench, weight_kg=Decimal("100"), reps=5)
     WorkoutSet.objects.create(workout=workout, exercise=bench, weight_kg=Decimal("80"), reps=8)
     assert workout.total_volume == Decimal("1140")
+
+
+def test_new_workout_is_active(workout):
+    assert workout.is_active
+    assert workout.duration is None
+
+
+def test_finish_sets_duration(workout):
+    workout.finish(at=workout.started_at + timedelta(minutes=55))
+    workout.refresh_from_db()
+    assert not workout.is_active
+    assert workout.duration == timedelta(minutes=55)
+
+
+def test_only_one_active_workout_per_user(workout, user):
+    with pytest.raises(IntegrityError):
+        Workout.objects.create(user=user)
+
+
+def test_new_workout_allowed_after_finishing(workout, user):
+    workout.finish()
+    assert Workout.objects.create(user=user).is_active
+
+
+def test_other_users_can_have_their_own_active_workout(workout, other_user):
+    assert Workout.objects.create(user=other_user).is_active
+
+
+def test_cannot_finish_before_starting(workout):
+    workout.finished_at = workout.started_at - timedelta(seconds=1)
+    with pytest.raises(IntegrityError):
+        workout.save()

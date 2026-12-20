@@ -1,9 +1,10 @@
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 
 
@@ -82,13 +83,42 @@ class Workout(models.Model):
     )
     date = models.DateField(default=timezone.localdate)
     notes = models.TextField(blank=True)
+    started_at = models.DateTimeField(default=timezone.now)
+    finished_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-date", "-created_at"]
+        ordering = ["-date", "-started_at"]
+        constraints = [
+            # A user can only have one workout in progress at a time.
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=Q(finished_at__isnull=True),
+                name="one_active_workout_per_user",
+            ),
+            models.CheckConstraint(
+                condition=Q(finished_at__isnull=True) | Q(finished_at__gte=F("started_at")),
+                name="workout_finishes_after_it_starts",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.user} – {self.date:%Y-%m-%d}"
+
+    @property
+    def is_active(self) -> bool:
+        return self.finished_at is None
+
+    @property
+    def duration(self) -> timedelta | None:
+        """How long the workout took, or None while it's still in progress."""
+        if self.finished_at is None:
+            return None
+        return self.finished_at - self.started_at
+
+    def finish(self, at: datetime | None = None) -> None:
+        self.finished_at = at or timezone.now()
+        self.save(update_fields=["finished_at"])
 
     @property
     def total_volume(self) -> Decimal:

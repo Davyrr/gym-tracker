@@ -104,7 +104,8 @@ def test_workout_list_with_totals(auth_client, user, other_user):
     workout = Workout.objects.create(user=user)
     WorkoutSet.objects.create(workout=workout, exercise=bench, weight_kg=Decimal("100"), reps=5)
     WorkoutSet.objects.create(workout=workout, exercise=bench, weight_kg=Decimal("80"), reps=8)
-    Workout.objects.create(user=user)  # empty workout
+    workout.finish()
+    Workout.objects.create(user=user)  # empty, still in progress
     Workout.objects.create(user=other_user)  # not ours
 
     data = auth_client.get(reverse("api-workouts")).json()
