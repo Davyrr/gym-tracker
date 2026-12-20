@@ -39,8 +39,33 @@ export interface WorkoutSummary {
   id: number;
   date: string; // YYYY-MM-DD
   notes: string;
+  started_at: string; // ISO datetime
+  finished_at: string | null; // null while in progress
+  duration_seconds: number | null;
   set_count: number;
   total_volume: string; // decimal as string, in kg
+}
+
+export interface WorkoutSet {
+  id: number;
+  exercise: number;
+  exercise_name: string;
+  order: number;
+  weight_kg: string; // decimal as string
+  reps: number;
+  rpe: string | null;
+  estimated_1rm: string;
+}
+
+export interface WorkoutDetail {
+  id: number;
+  date: string;
+  notes: string;
+  started_at: string;
+  finished_at: string | null;
+  duration_seconds: number | null;
+  is_active: boolean;
+  sets: WorkoutSet[];
 }
 
 /** DRF validation errors: field name -> messages. */
