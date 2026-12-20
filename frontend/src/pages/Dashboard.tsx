@@ -25,7 +25,7 @@ export function Dashboard() {
           <p className="mt-2 text-sm text-red-600">Couldn't load your workouts.</p>
         ) : workouts.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">
-            No workouts yet. Workout logging arrives in week 2. For now, browse the{" "}
+            No workouts yet. Browse the{" "}
             <Link to="/exercises" className="text-emerald-600 underline">
               exercise library
             </Link>

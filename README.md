@@ -2,26 +2,20 @@
 
 ![CI](https://github.com/Davyrr/gym-tracker/actions/workflows/ci.yml/badge.svg)
 
-A web app for logging workouts that tells you what to lift next time.
-It looks at your recent sets for each exercise and suggests the next step, like adding weight,
-adding reps or holding steady, so every session has a clear target.
+A web app for tracking your gym workouts: exercises, sets and training history.
 
 **Live demo:** https://gym-tracker-0daq.onrender.com
 (free hosting, so the first load after a while can take up to a minute)
 
-> 🚧 **Work in progress.** See the [roadmap](#roadmap).
-
 ## Features
 
-- ✅ Accounts: sign up, log in, log out (session cookies + CSRF, no tokens in the browser)
-- ✅ Exercise library with 50+ built-in lifts, debounced live search and muscle-group filter
+- Accounts: sign up, log in, log out (session cookies + CSRF, no tokens in the browser)
+- Exercise library with 50+ built-in lifts, debounced live search and muscle-group filter
   (kept in the URL)
-- ✅ Custom exercises, private to each user, with server-side validation shown inline
-- ✅ Data model for workouts, sets (weight, reps, RPE) and routines
-- ✅ Estimated 1-rep max per set (Epley formula)
-- 🔜 Fast workout logging, built for one-handed use mid-set
-- 🔜 Progressive overload suggestions
-- 🔜 Strength charts, PR detection, weekly volume per muscle group
+- Custom exercises, private to each user, with server-side validation shown inline
+- Workout API: start, resume and finish workouts; log, edit and delete sets (weight, reps, RPE);
+  look up your sets from the last time you did an exercise
+- Estimated 1-rep max per set (Epley formula)
 
 ## Tech stack
 
@@ -135,16 +129,6 @@ User ─┬─< Workout ─< WorkoutSet >─ Exercise
       ├─< Routine ─< RoutineExercise >─ Exercise
       └─< Exercise (custom; built-ins have no owner)
 ```
-
-## Roadmap
-
-- [x] **Week 1: Foundation.** Auth, models, exercise library, CI, Docker, deployment
-- [x] **Week 1.5: React + TypeScript.** Moved the UI to a typed SPA on a REST API
-- [ ] **Week 2: Logging.** Start a workout, add and edit sets, workout history
-  - [x] API: workouts with start/finish times, sets, last performance
-  - [ ] Logging screen, rest timer, history pages
-- [ ] **Week 3: The smart parts.** Progressive overload engine, e1RM charts, PRs, volume stats
-- [ ] **Week 4: Polish and ship.** Mobile UX, demo account, screenshots
 
 ## Deploying
 
