@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client";
 import { useWorkout } from "@/api/hooks";
 import type { Exercise, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
+import { SetEntry } from "@/components/SetEntry";
 import { Spinner } from "@/components/Spinner";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
 import { formatKg, formatTime } from "@/lib/format";
@@ -61,7 +62,12 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
       ) : (
         <div className="mt-6 space-y-4">
           {blocks.map((block) => (
-            <ExerciseCard key={block.exerciseId} block={block} />
+            <ExerciseCard
+              key={block.exerciseId}
+              block={block}
+              workoutId={workout.id}
+              canLog={workout.is_active}
+            />
           ))}
         </div>
       )}
@@ -83,7 +89,13 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
   );
 }
 
-function ExerciseCard({ block }: { block: ExerciseBlock }) {
+interface ExerciseCardProps {
+  block: ExerciseBlock;
+  workoutId: number;
+  canLog: boolean;
+}
+
+function ExerciseCard({ block, workoutId, canLog }: ExerciseCardProps) {
   return (
     <section className="card p-4" aria-label={block.name}>
       <h2 className="font-semibold">{block.name}</h2>
@@ -92,7 +104,11 @@ function ExerciseCard({ block }: { block: ExerciseBlock }) {
       ) : (
         <ol className="mt-2 space-y-1 text-sm">
           {block.sets.map((set, index) => (
-            <li key={set.id} className="flex gap-3">
+            <li
+              key={set.id}
+              className={`flex gap-3 ${set.id < 0 ? "text-slate-400" : ""}`}
+              aria-busy={set.id < 0}
+            >
               <span className="w-5 text-slate-400">{index + 1}</span>
               <span>
                 {formatKg(set.weight_kg)} kg × {set.reps}
@@ -101,6 +117,14 @@ function ExerciseCard({ block }: { block: ExerciseBlock }) {
             </li>
           ))}
         </ol>
+      )}
+      {canLog && (
+        <SetEntry
+          workoutId={workoutId}
+          exerciseId={block.exerciseId}
+          exerciseName={block.name}
+          sets={block.sets}
+        />
       )}
     </section>
   );

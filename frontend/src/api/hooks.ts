@@ -6,8 +6,11 @@ import type {
   ExerciseChoices,
   MeResponse,
   NewExercise,
+  LastPerformance,
+  NewWorkoutSet,
   User,
   WorkoutDetail,
+  WorkoutSet,
   WorkoutSummary,
 } from "./types";
 
@@ -18,6 +21,8 @@ export const queryKeys = {
   workouts: ["workouts"] as const,
   activeWorkout: ["workouts", "active"] as const,
   workout: (id: number) => ["workouts", id] as const,
+  lastPerformance: (exerciseId: number, excludeWorkoutId: number) =>
+    ["last-performance", exerciseId, excludeWorkoutId] as const,
 };
 
 // ---- Auth ---------------------------------------------------------------
@@ -152,4 +157,84 @@ function activeWorkoutIdFrom(error: unknown): number | null {
   if (!(error instanceof ApiError) || error.status !== 409) return null;
   const body = error.body as { active_workout_id?: unknown } | null;
   return typeof body?.active_workout_id === "number" ? body.active_workout_id : null;
+}
+
+// ---- Sets ---------------------------------------------------------------
+
+/** Your sets from the last workout with this exercise, skipping the current one. */
+export function useLastPerformance(exerciseId: number, excludeWorkoutId: number) {
+  return useQuery({
+    queryKey: queryKeys.lastPerformance(exerciseId, excludeWorkoutId),
+    queryFn: () =>
+      api.get<LastPerformance>(
+        `/exercises/${exerciseId}/last-performance/?exclude_workout=${excludeWorkoutId}`,
+      ),
+    select: (data) => data.last,
+    staleTime: Infinity, // past workouts don't change while you're logging
+  });
+}
+
+export interface AddSetInput extends NewWorkoutSet {
+  exercise_name: string;
+}
+
+/**
+ * Logs a set. The set appears instantly (an "optimistic update") with a
+ * temporary negative id, and is swapped for the saved one when the API answers.
+ * If the request fails, the screen goes back to how it was.
+ */
+export function useAddSet(workoutId: number) {
+  const queryClient = useQueryClient();
+  const key = queryKeys.workout(workoutId);
+
+  return useMutation({
+    mutationFn: ({ exercise, weight_kg, reps, rpe }: AddSetInput) =>
+      api.post<WorkoutSet>(`/workouts/${workoutId}/sets/`, {
+        exercise,
+        weight_kg,
+        reps,
+        rpe,
+      }),
+
+    onMutate: async (input) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<WorkoutDetail>(key);
+      const tempId = -Date.now();
+      if (previous) {
+        const lastOrder = Math.max(0, ...previous.sets.map((s) => s.order));
+        const optimistic: WorkoutSet = {
+          id: tempId,
+          exercise: input.exercise,
+          exercise_name: input.exercise_name,
+          order: lastOrder + 1,
+          weight_kg: input.weight_kg,
+          reps: input.reps,
+          rpe: input.rpe ?? null,
+          estimated_1rm: "0",
+        };
+        queryClient.setQueryData<WorkoutDetail>(key, {
+          ...previous,
+          sets: [...previous.sets, optimistic],
+        });
+      }
+      return { previous, tempId };
+    },
+
+    onError: (_error, _input, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+
+    onSuccess: (saved, _input, context) => {
+      queryClient.setQueryData<WorkoutDetail>(key, (current) =>
+        current
+          ? {
+              ...current,
+              sets: current.sets.map((s) => (s.id === context.tempId ? saved : s)),
+            }
+          : current,
+      );
+    },
+
+    onSettled: () => refreshWorkoutLists(queryClient),
+  });
 }

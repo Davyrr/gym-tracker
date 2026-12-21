@@ -13,6 +13,9 @@ A web app for tracking your gym workouts: exercises, sets and training history.
 - Exercise library with 50+ built-in lifts, debounced live search and muscle-group filter
   (kept in the URL)
 - Custom exercises, private to each user, with server-side validation shown inline
+- Workout logging, built for one hand at the gym: start or resume a workout, pick exercises,
+  log sets with +/− steppers or "Same again", and see what you lifted last time
+- Sets appear instantly (optimistic updates) and roll back if saving fails
 - Workout API: start, resume and finish workouts; log, edit and delete sets (weight, reps, RPE);
   look up your sets from the last time you did an exercise
 - Estimated 1-rep max per set (Epley formula)
