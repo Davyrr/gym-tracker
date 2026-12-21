@@ -8,6 +8,7 @@ import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
 import { Signup } from "./pages/Signup";
+import { WorkoutLog } from "./pages/WorkoutLog";
 
 export function App() {
   return (
@@ -23,6 +24,7 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="exercises" element={<Exercises />} />
+          <Route path="workouts/:id" element={<WorkoutLog />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

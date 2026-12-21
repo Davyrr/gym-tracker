@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api } from "./client";
+import { ApiError, api } from "./client";
 import type {
   Exercise,
   ExerciseChoices,
   MeResponse,
   NewExercise,
   User,
+  WorkoutDetail,
   WorkoutSummary,
 } from "./types";
 
@@ -15,6 +16,8 @@ export const queryKeys = {
   exercises: (q: string, muscle: string) => ["exercises", { q, muscle }] as const,
   exerciseChoices: ["exercise-choices"] as const,
   workouts: ["workouts"] as const,
+  activeWorkout: ["workouts", "active"] as const,
+  workout: (id: number) => ["workouts", id] as const,
 };
 
 // ---- Auth ---------------------------------------------------------------
@@ -95,4 +98,58 @@ export function useWorkouts() {
     queryKey: queryKeys.workouts,
     queryFn: () => api.get<WorkoutSummary[]>("/workouts/"),
   });
+}
+
+/** The workout in progress, or null. */
+export function useActiveWorkout() {
+  return useQuery({
+    queryKey: queryKeys.activeWorkout,
+    queryFn: () => api.get<{ workout: WorkoutDetail | null }>("/workouts/active/"),
+    select: (data) => data.workout,
+  });
+}
+
+export function useWorkout(id: number) {
+  return useQuery({
+    queryKey: queryKeys.workout(id),
+    queryFn: () => api.get<WorkoutDetail>(`/workouts/${id}/`),
+    // Our own writes keep this cache up to date, so don't refetch on every visit.
+    staleTime: 30_000,
+  });
+}
+
+/**
+ * Starts a workout and resolves to its id. If one is already in progress,
+ * the API answers 409 with its id, and we resolve to that one instead.
+ */
+export function useStartWorkout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<number> => {
+      try {
+        const workout = await api.post<WorkoutDetail>("/workouts/", {});
+        queryClient.setQueryData(queryKeys.workout(workout.id), workout);
+        return workout.id;
+      } catch (error) {
+        const activeId = activeWorkoutIdFrom(error);
+        if (activeId !== null) return activeId;
+        throw error;
+      }
+    },
+    onSettled: () => refreshWorkoutLists(queryClient),
+  });
+}
+
+/** Refresh the dashboard's lists, but not the workout detail caches. */
+function refreshWorkoutLists(queryClient: ReturnType<typeof useQueryClient>) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.workouts, exact: true }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.activeWorkout, exact: true }),
+  ]);
+}
+
+function activeWorkoutIdFrom(error: unknown): number | null {
+  if (!(error instanceof ApiError) || error.status !== 409) return null;
+  const body = error.body as { active_workout_id?: unknown } | null;
+  return typeof body?.active_workout_id === "number" ? body.active_workout_id : null;
 }

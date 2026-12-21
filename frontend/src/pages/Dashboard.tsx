@@ -1,21 +1,19 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
-import { useMe, useWorkouts } from "@/api/hooks";
+import { useActiveWorkout, useMe, useStartWorkout, useWorkouts } from "@/api/hooks";
 import { Spinner } from "@/components/Spinner";
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
+import { formatDay, formatTime } from "@/lib/format";
 
 export function Dashboard() {
   const { data: user } = useMe();
   const { data: workouts, isPending, isError } = useWorkouts();
+  const finished = workouts?.filter((w) => w.finished_at !== null) ?? [];
 
   return (
     <>
       <h1 className="text-2xl font-bold">Hey {user?.username} 👋</h1>
+
+      <WorkoutAction />
 
       <section className="card mt-6 p-6">
         <h2 className="font-semibold">Recent workouts</h2>
@@ -23,7 +21,7 @@ export function Dashboard() {
           <Spinner />
         ) : isError ? (
           <p className="mt-2 text-sm text-red-600">Couldn't load your workouts.</p>
-        ) : workouts.length === 0 ? (
+        ) : finished.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">
             No workouts yet. Browse the{" "}
             <Link to="/exercises" className="text-emerald-600 underline">
@@ -33,9 +31,9 @@ export function Dashboard() {
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-slate-100">
-            {workouts.slice(0, 5).map((workout) => (
+            {finished.slice(0, 5).map((workout) => (
               <li key={workout.id} className="flex justify-between py-2 text-sm">
-                <span>{dateFormat.format(new Date(workout.date))}</span>
+                <span>{formatDay(workout.date)}</span>
                 <span className="text-slate-500">
                   {workout.set_count} sets · {Math.round(Number(workout.total_volume))} kg
                 </span>
@@ -45,5 +43,53 @@ export function Dashboard() {
         )}
       </section>
     </>
+  );
+}
+
+/** "Start workout", or "Resume" if one is already in progress. */
+function WorkoutAction() {
+  const { data: active, isPending } = useActiveWorkout();
+  const start = useStartWorkout();
+  const navigate = useNavigate();
+
+  if (isPending) return null;
+
+  if (active) {
+    return (
+      <Link
+        to={`/workouts/${active.id}`}
+        className="mt-6 flex items-center justify-between rounded-xl bg-emerald-600 p-5 text-white hover:bg-emerald-700"
+      >
+        <span>
+          <span className="block text-lg font-semibold">Resume workout</span>
+          <span className="text-sm text-emerald-100">
+            Started {formatTime(active.started_at)} · {active.sets.length} sets logged
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-2xl">
+          →
+        </span>
+      </Link>
+    );
+  }
+
+  return (
+    <div className="mt-6">
+      <button
+        type="button"
+        className="btn-primary w-full py-4 text-lg"
+        disabled={start.isPending}
+        onClick={() =>
+          start.mutate(undefined, { onSuccess: (id) => void navigate(`/workouts/${id}`) })
+        }
+      >
+        {start.isPending ? "Starting…" : "Start workout"}
+      </button>
+      {start.isError && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          Couldn't start a workout. Try again.
+        </p>
+      )}
+    </div>
   );
 }

@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import { mockApi, renderApp, testUser } from "@/test/utils";
 
 const loggedOut = { "GET /api/auth/me/": () => ({ body: { user: null } }) };
-const noWorkouts = { "GET /api/workouts/": () => ({ body: [] }) };
+const noWorkouts = {
+  "GET /api/workouts/": () => ({ body: [] }),
+  "GET /api/workouts/active/": () => ({ body: { workout: null } }),
+};
 
 describe("authentication", () => {
   it("shows the landing page to logged-out visitors", async () => {
