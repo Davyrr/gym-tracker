@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { RequireAuth, RequireGuest } from "./components/RouteGuards";
 import { Dashboard } from "./pages/Dashboard";
 import { Exercises } from "./pages/Exercises";
+import { History } from "./pages/History";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
@@ -24,6 +25,7 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="exercises" element={<Exercises />} />
+          <Route path="history" element={<History />} />
           <Route path="workouts/:id" element={<WorkoutLog />} />
         </Route>
 

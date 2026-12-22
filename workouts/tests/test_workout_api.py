@@ -205,3 +205,29 @@ def test_other_users_workouts_are_invisible(auth_client, other_user, method, url
 @pytest.mark.parametrize("url_name", ["api-workout-active"])
 def test_requires_login(api_client, db, url_name):
     assert api_client.get(reverse(url_name)).status_code == 403
+
+
+def test_list_includes_exercise_names_in_order(auth_client, workout, bench):
+    squat = Exercise.objects.get(name="Back Squat", owner=None)
+    for order, exercise in enumerate([squat, bench, squat], start=1):
+        WorkoutSet.objects.create(
+            workout=workout, exercise=exercise, order=order, weight_kg=Decimal("50"), reps=5
+        )
+
+    data = auth_client.get(reverse("api-workouts")).json()[0]
+
+    assert data["exercise_names"] == ["Back Squat", "Bench Press"]
+    assert data["set_count"] == 3
+
+
+def test_list_uses_a_fixed_number_of_queries(
+    auth_client, user, bench, django_assert_max_num_queries
+):
+    for _ in range(5):
+        w = Workout.objects.create(user=user)
+        WorkoutSet.objects.create(workout=w, exercise=bench, weight_kg=Decimal("50"), reps=5)
+        w.finish()
+
+    # Session + user + workouts + prefetched sets, however many workouts there are.
+    with django_assert_max_num_queries(5):
+        auth_client.get(reverse("api-workouts"))

@@ -30,16 +30,32 @@ export function Dashboard() {
             .
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100">
-            {finished.slice(0, 5).map((workout) => (
-              <li key={workout.id} className="flex justify-between py-2 text-sm">
-                <span>{formatDay(workout.date)}</span>
-                <span className="text-slate-500">
-                  {workout.set_count} sets · {Math.round(Number(workout.total_volume))} kg
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mt-3 divide-y divide-slate-100">
+              {finished.slice(0, 5).map((workout) => (
+                <li key={workout.id}>
+                  <Link
+                    to={`/workouts/${workout.id}`}
+                    className="flex justify-between py-2 text-sm hover:text-emerald-700"
+                  >
+                    <span>{formatDay(workout.date)}</span>
+                    <span className="text-slate-500">
+                      {workout.set_count} sets ·{" "}
+                      {Math.round(Number(workout.total_volume))} kg
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {finished.length > 5 && (
+              <Link
+                to="/history"
+                className="mt-2 inline-block text-sm text-emerald-600 underline"
+              >
+                See all {finished.length} workouts
+              </Link>
+            )}
+          </>
         )}
       </section>
     </>

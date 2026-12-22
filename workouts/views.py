@@ -70,7 +70,9 @@ class WorkoutListCreate(generics.ListCreateAPIView):
         return WorkoutSummarySerializer
 
     def get_queryset(self):
-        return Workout.objects.filter(user=self.request.user).annotate(
+        sets = WorkoutSet.objects.select_related("exercise")
+        workouts = Workout.objects.filter(user=self.request.user)
+        return workouts.prefetch_related(Prefetch("sets", queryset=sets)).annotate(
             set_count=Count("sets"),
             volume=Coalesce(
                 Sum(F("sets__weight_kg") * F("sets__reps"), output_field=DecimalField()),

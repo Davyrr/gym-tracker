@@ -15,6 +15,11 @@ A web app for tracking your gym workouts: exercises, sets and training history.
 - Custom exercises, private to each user, with server-side validation shown inline
 - Workout logging, built for one hand at the gym: start or resume a workout, pick exercises,
   log sets with +/− steppers or "Same again", and see what you lifted last time
+- Tap any set to fix a typo or delete it, even after the workout is finished
+- Rest timer that starts after each set, survives a reload or a locked phone, and buzzes
+  when the rest is over
+- Finish a workout with notes and get a summary (duration, sets, volume), or discard it
+- History of past workouts with their exercises, duration and volume
 - Sets appear instantly (optimistic updates) and roll back if saving fails
 - Workout API: start, resume and finish workouts; log, edit and delete sets (weight, reps, RPE);
   look up your sets from the last time you did an exercise

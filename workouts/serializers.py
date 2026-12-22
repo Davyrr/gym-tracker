@@ -41,6 +41,15 @@ class WorkoutSummarySerializer(DurationMixin, serializers.ModelSerializer):
     total_volume = serializers.DecimalField(
         source="volume", max_digits=12, decimal_places=2, read_only=True
     )
+    exercise_names = serializers.SerializerMethodField()
+
+    def get_exercise_names(self, workout: Workout) -> list[str]:
+        """Exercises in the order they were first done (uses prefetched sets)."""
+        names: list[str] = []
+        for workout_set in sorted(workout.sets.all(), key=lambda s: (s.order, s.id)):
+            if workout_set.exercise.name not in names:
+                names.append(workout_set.exercise.name)
+        return names
 
     class Meta:
         model = Workout
@@ -53,6 +62,7 @@ class WorkoutSummarySerializer(DurationMixin, serializers.ModelSerializer):
             "duration_seconds",
             "set_count",
             "total_volume",
+            "exercise_names",
         ]
 
 

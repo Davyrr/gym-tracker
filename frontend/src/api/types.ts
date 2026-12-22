@@ -44,6 +44,7 @@ export interface WorkoutSummary {
   duration_seconds: number | null;
   set_count: number;
   total_volume: string; // decimal as string, in kg
+  exercise_names: string[]; // in the order they were done
 }
 
 export interface WorkoutSet {
