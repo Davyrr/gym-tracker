@@ -13,10 +13,18 @@ interface SetEntryProps {
   exerciseName: string;
   /** Sets already logged for this exercise in this workout. */
   sets: WorkoutSet[];
+  /** Called whenever a set is logged, e.g. to start the rest timer. */
+  onLogged?: () => void;
 }
 
 /** Weight/reps/RPE entry for one exercise, with "Same again" and last-time hints. */
-export function SetEntry({ workoutId, exerciseId, exerciseName, sets }: SetEntryProps) {
+export function SetEntry({
+  workoutId,
+  exerciseId,
+  exerciseName,
+  sets,
+  onLogged,
+}: SetEntryProps) {
   const { data: last } = useLastPerformance(exerciseId, workoutId);
   const addSet = useAddSet(workoutId);
   const lastLogged = sets.at(-1);
@@ -41,6 +49,7 @@ export function SetEntry({ workoutId, exerciseId, exerciseName, sets }: SetEntry
 
   const log = (set: { weight_kg: string; reps: number; rpe: string | null }) => {
     setError(null);
+    onLogged?.();
     addSet.mutate(
       { exercise: exerciseId, exercise_name: exerciseName, ...set },
       {

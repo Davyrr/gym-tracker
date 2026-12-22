@@ -6,9 +6,11 @@ import { useWorkout } from "@/api/hooks";
 import type { Exercise, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { FinishWorkout } from "@/components/FinishWorkout";
+import { RestTimer } from "@/components/RestTimer";
 import { SetEntry } from "@/components/SetEntry";
 import { SetRow } from "@/components/SetRow";
 import { Spinner } from "@/components/Spinner";
+import { useRestTimer } from "@/hooks/useRestTimer";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
 import { formatDay, formatDuration, formatTime, formatVolume } from "@/lib/format";
 
@@ -38,6 +40,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
   const [pending, setPending] = useState<{ id: number; name: string }[]>([]);
   const [picking, setPicking] = useState(false);
   const blocks = buildExerciseBlocks(workout.sets, pending);
+  const rest = useRestTimer(workout.id);
 
   const handlePick = (exercise: Exercise) => {
     setPending((current) =>
@@ -88,6 +91,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
               block={block}
               workoutId={workout.id}
               canLog={workout.is_active}
+              onLogged={rest.start}
             />
           ))}
         </div>
@@ -105,6 +109,17 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
 
       {workout.is_active && <FinishWorkout workout={workout} />}
 
+      {workout.is_active && rest.remaining !== null && (
+        <>
+          <div className="h-20" aria-hidden="true" />
+          <RestTimer
+            remaining={rest.remaining}
+            onAdjust={rest.adjust}
+            onSkip={rest.stop}
+          />
+        </>
+      )}
+
       {picking && (
         <ExercisePicker onPick={handlePick} onClose={() => setPicking(false)} />
       )}
@@ -116,9 +131,10 @@ interface ExerciseCardProps {
   block: ExerciseBlock;
   workoutId: number;
   canLog: boolean;
+  onLogged: () => void;
 }
 
-function ExerciseCard({ block, workoutId, canLog }: ExerciseCardProps) {
+function ExerciseCard({ block, workoutId, canLog, onLogged }: ExerciseCardProps) {
   return (
     <section className="card p-4" aria-label={block.name}>
       <h2 className="font-semibold">{block.name}</h2>
@@ -137,6 +153,7 @@ function ExerciseCard({ block, workoutId, canLog }: ExerciseCardProps) {
           exerciseId={block.exerciseId}
           exerciseName={block.name}
           sets={block.sets}
+          onLogged={onLogged}
         />
       )}
     </section>

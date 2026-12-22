@@ -175,3 +175,22 @@ describe("logging sets", () => {
     expect(loggedSets(card)).toHaveLength(1);
   });
 });
+
+describe("rest timer", () => {
+  it("starts after you log a set, and can be skipped", async () => {
+    workoutApi([makeSet({ weight_kg: "80.00", reps: 8 })]);
+    const { user } = renderApp("/workouts/7");
+    const card = await benchCard();
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+
+    await user.click(within(card).getByRole("button", { name: "Same again" }));
+
+    const timer = await screen.findByRole("timer", { name: "Rest timer" });
+    expect(timer).toHaveTextContent(/1:(30|29)/);
+    await user.click(within(timer).getByRole("button", { name: "15 seconds more" }));
+    expect(timer).toHaveTextContent(/1:(45|44)/);
+
+    await user.click(within(timer).getByRole("button", { name: "Skip" }));
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+  });
+});
