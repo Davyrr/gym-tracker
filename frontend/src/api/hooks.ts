@@ -282,3 +282,34 @@ export function useDeleteSet(workoutId: number) {
     onSettled: () => refreshWorkoutLists(queryClient),
   });
 }
+
+// ---- Finishing ------------------------------------------------------------
+
+/** Saves the notes (if any), then finishes the workout. */
+export function useFinishWorkout(workoutId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (notes: string) => {
+      if (notes.trim()) {
+        await api.patch<WorkoutDetail>(`/workouts/${workoutId}/`, {
+          notes: notes.trim(),
+        });
+      }
+      return api.post<WorkoutDetail>(`/workouts/${workoutId}/finish/`);
+    },
+    onSuccess: (workout) =>
+      queryClient.setQueryData(queryKeys.workout(workoutId), workout),
+    onSettled: () => refreshWorkoutLists(queryClient),
+  });
+}
+
+/** Deletes a workout and all its sets. */
+export function useDiscardWorkout(workoutId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete(`/workouts/${workoutId}/`),
+    onSuccess: () =>
+      queryClient.removeQueries({ queryKey: queryKeys.workout(workoutId) }),
+    onSettled: () => refreshWorkoutLists(queryClient),
+  });
+}

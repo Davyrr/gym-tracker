@@ -5,11 +5,12 @@ import { ApiError } from "@/api/client";
 import { useWorkout } from "@/api/hooks";
 import type { Exercise, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
+import { FinishWorkout } from "@/components/FinishWorkout";
 import { SetEntry } from "@/components/SetEntry";
 import { SetRow } from "@/components/SetRow";
 import { Spinner } from "@/components/Spinner";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
-import { formatTime } from "@/lib/format";
+import { formatDay, formatDuration, formatTime, formatVolume } from "@/lib/format";
 
 export function WorkoutLog() {
   const id = Number(useParams().id);
@@ -49,11 +50,30 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
 
   return (
     <>
-      <header className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">
-          {workout.is_active ? "Workout in progress" : "Workout"}
-        </h1>
-        <p className="text-sm text-slate-500">Started {formatTime(workout.started_at)}</p>
+      <header>
+        <div className="flex items-baseline justify-between">
+          <h1 className="text-2xl font-bold">
+            {workout.is_active ? "Workout in progress" : "Workout"}
+          </h1>
+          <p className="text-sm text-slate-500">
+            {workout.is_active
+              ? `Started ${formatTime(workout.started_at)}`
+              : formatDay(workout.date)}
+          </p>
+        </div>
+        {!workout.is_active && (
+          <p className="mt-2 text-sm text-slate-600" aria-label="Workout summary">
+            {workout.duration_seconds !== null &&
+              `${formatDuration(workout.duration_seconds)} · `}
+            {workout.sets.length} set{workout.sets.length === 1 ? "" : "s"} ·{" "}
+            {formatVolume(workout.sets)}
+          </p>
+        )}
+        {!workout.is_active && workout.notes && (
+          <p className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700 italic">
+            {workout.notes}
+          </p>
+        )}
       </header>
 
       {blocks.length === 0 ? (
@@ -82,6 +102,8 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
           + Add exercise
         </button>
       )}
+
+      {workout.is_active && <FinishWorkout workout={workout} />}
 
       {picking && (
         <ExercisePicker onPick={handlePick} onClose={() => setPicking(false)} />
