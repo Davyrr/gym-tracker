@@ -238,3 +238,47 @@ export function useAddSet(workoutId: number) {
     onSettled: () => refreshWorkoutLists(queryClient),
   });
 }
+
+type SetChanges = Pick<WorkoutSet, "weight_kg" | "reps" | "rpe">;
+
+/** Fix a typo in a set. The list updates once the API has saved it. */
+export function useUpdateSet(workoutId: number) {
+  const queryClient = useQueryClient();
+  const key = queryKeys.workout(workoutId);
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: number; changes: SetChanges }) =>
+      api.patch<WorkoutSet>(`/sets/${id}/`, changes),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<WorkoutDetail>(key, (current) =>
+        current
+          ? { ...current, sets: current.sets.map((s) => (s.id === saved.id ? saved : s)) }
+          : current,
+      );
+    },
+    onSettled: () => refreshWorkoutLists(queryClient),
+  });
+}
+
+/** Delete a set. It disappears at once and comes back if the API refuses. */
+export function useDeleteSet(workoutId: number) {
+  const queryClient = useQueryClient();
+  const key = queryKeys.workout(workoutId);
+  return useMutation({
+    mutationFn: (id: number) => api.delete(`/sets/${id}/`),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<WorkoutDetail>(key);
+      if (previous) {
+        queryClient.setQueryData<WorkoutDetail>(key, {
+          ...previous,
+          sets: previous.sets.filter((s) => s.id !== id),
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _id, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () => refreshWorkoutLists(queryClient),
+  });
+}

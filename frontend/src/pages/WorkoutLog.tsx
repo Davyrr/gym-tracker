@@ -6,9 +6,10 @@ import { useWorkout } from "@/api/hooks";
 import type { Exercise, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { SetEntry } from "@/components/SetEntry";
+import { SetRow } from "@/components/SetRow";
 import { Spinner } from "@/components/Spinner";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
-import { formatKg, formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/format";
 
 export function WorkoutLog() {
   const id = Number(useParams().id);
@@ -102,19 +103,9 @@ function ExerciseCard({ block, workoutId, canLog }: ExerciseCardProps) {
       {block.sets.length === 0 ? (
         <p className="mt-2 text-sm text-slate-500">No sets yet.</p>
       ) : (
-        <ol className="mt-2 space-y-1 text-sm">
+        <ol className="mt-2 text-sm">
           {block.sets.map((set, index) => (
-            <li
-              key={set.id}
-              className={`flex gap-3 ${set.id < 0 ? "text-slate-400" : ""}`}
-              aria-busy={set.id < 0}
-            >
-              <span className="w-5 text-slate-400">{index + 1}</span>
-              <span>
-                {formatKg(set.weight_kg)} kg × {set.reps}
-                {set.rpe && <span className="text-slate-500"> @ {Number(set.rpe)}</span>}
-              </span>
-            </li>
+            <SetRow key={set.id} set={set} number={index + 1} workoutId={workoutId} />
           ))}
         </ol>
       )}
