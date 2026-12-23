@@ -5,7 +5,7 @@ cookie plus a CSRF token is all we need: no tokens in localStorage.
 """
 
 from django.contrib.auth import authenticate, login, logout
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -35,6 +35,7 @@ def me(request: Request) -> Response:
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@csrf_protect  # DRF only checks CSRF for users who are already logged in
 def login_view(request: Request) -> Response:
     serializer = LoginSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -56,6 +57,7 @@ def logout_view(request: Request) -> Response:
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@csrf_protect
 def signup(request: Request) -> Response:
     if request.user.is_authenticated:
         return Response({"detail": "Already logged in."}, status=status.HTTP_400_BAD_REQUEST)

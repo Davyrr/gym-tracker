@@ -72,7 +72,7 @@ In development, the Vite dev server (hot reload) proxies `/api` to Django.
 
 ## Getting started
 
-You need **Python 3.12+** and **Node 20+**.
+You need **Python 3.12+** and **Node 22.22+**.
 
 ### 1. Backend (terminal 1)
 
@@ -127,8 +127,10 @@ accounts/      Auth API (signup, login, logout, me)
 workouts/      Models, exercise + workout API, built-in exercise library
 frontend/
   src/api/         Typed API client, React Query hooks, response types
-  src/components/  Layout, route guards, form helpers
-  src/pages/       Home, Login, Signup, Dashboard, Exercises (+ tests)
+  src/components/  Layout, route guards, set logging, rest timer, form helpers
+  src/hooks/       Rest timer, debounced value
+  src/lib/         Formatting, set validation, grouping sets by exercise
+  src/pages/       One file per screen (+ tests)
 ```
 
 ## Data model
@@ -136,6 +138,7 @@ frontend/
 ```
 User ─┬─< Workout ─< WorkoutSet >─ Exercise
       ├─< Routine ─< RoutineExercise >─ Exercise
+      ├─< ExerciseSettings >─ Exercise
       └─< Exercise (custom; built-ins have no owner)
 ```
 

@@ -141,7 +141,9 @@ class WorkoutSet(models.Model):
         validators=[MinValueValidator(Decimal("0"))],
         help_text="0 for bodyweight exercises.",
     )
-    reps = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    reps = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(999)]
+    )
     rpe = models.DecimalField(
         "RPE",
         max_digits=3,

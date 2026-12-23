@@ -7,21 +7,6 @@ from django.urls import reverse
 from workouts.models import Exercise, Workout, WorkoutSet
 
 
-@pytest.fixture
-def bench(db):
-    return Exercise.objects.get(name="Bench Press", owner=None)
-
-
-@pytest.fixture
-def squat(db):
-    return Exercise.objects.get(name="Back Squat", owner=None)
-
-
-@pytest.fixture
-def workout(user):
-    return Workout.objects.create(user=user)
-
-
 def sets_url(workout):
     return reverse("api-workout-sets", args=[workout.id])
 
@@ -100,6 +85,7 @@ def test_rpe_is_optional(auth_client, workout, bench):
     [
         ({"weight_kg": "-5", "reps": 5}, "weight_kg"),
         ({"weight_kg": "60", "reps": 0}, "reps"),
+        ({"weight_kg": "60", "reps": 1000}, "reps"),
         ({"weight_kg": "60", "reps": 5, "rpe": "11"}, "rpe"),
         ({"weight_kg": "60", "reps": 5, "rpe": "0"}, "rpe"),
         ({"reps": 5}, "weight_kg"),
@@ -224,6 +210,12 @@ def test_last_performance_can_skip_the_current_workout(auth_client, user, bench)
 
     assert last["workout_id"] == previous.id
     assert last["sets"][0]["weight_kg"] == "75.00"
+
+
+@pytest.mark.parametrize("bad_id", ["abc", "²", "-1"])
+def test_last_performance_ignores_an_invalid_exclude(auth_client, bench, bad_id):
+    response = auth_client.get(last_url(bench, exclude_workout=bad_id))
+    assert response.status_code == 200
 
 
 def test_last_performance_ignores_other_users(auth_client, other_user, bench):

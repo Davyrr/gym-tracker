@@ -8,16 +8,6 @@ from workouts.exercise_library import EXERCISES
 from workouts.models import Exercise, Workout, WorkoutSet
 
 
-@pytest.fixture
-def bench(db):
-    return Exercise.objects.get(name="Bench Press", owner=None)
-
-
-@pytest.fixture
-def workout(user):
-    return Workout.objects.create(user=user)
-
-
 def test_exercise_library_is_seeded(db):
     assert Exercise.objects.filter(owner=None).count() == len(EXERCISES)
     assert len(EXERCISES) >= 50

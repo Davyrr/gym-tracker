@@ -8,16 +8,6 @@ from django.utils import timezone
 from workouts.models import Exercise, Workout, WorkoutSet
 
 
-@pytest.fixture
-def bench(db):
-    return Exercise.objects.get(name="Bench Press", owner=None)
-
-
-@pytest.fixture
-def workout(user):
-    return Workout.objects.create(user=user)
-
-
 def detail_url(workout):
     return reverse("api-workout-detail", args=[workout.id])
 

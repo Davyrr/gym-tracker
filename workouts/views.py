@@ -72,9 +72,7 @@ class WorkoutListCreate(generics.ListCreateAPIView):
         return WorkoutSummarySerializer
 
     def get_queryset(self):
-        sets = WorkoutSet.objects.select_related("exercise")
-        workouts = Workout.objects.filter(user=self.request.user)
-        return workouts.prefetch_related(Prefetch("sets", queryset=sets)).annotate(
+        return user_workouts(self.request).annotate(
             set_count=Count("sets"),
             volume=Coalesce(
                 Sum(F("sets__weight_kg") * F("sets__reps"), output_field=DecimalField()),
@@ -149,10 +147,13 @@ class WorkoutSetCreate(generics.CreateAPIView):
     serializer_class = WorkoutSetSerializer
 
     def perform_create(self, serializer):
-        workout = get_object_or_404(Workout, pk=self.kwargs["pk"], user=self.request.user)
         with transaction.atomic():
             # Lock the workout row so two quick taps can't get the same position.
-            Workout.objects.select_for_update().filter(pk=workout.pk).first()
+            workout = get_object_or_404(
+                Workout.objects.select_for_update(),
+                pk=self.kwargs["pk"],
+                user=self.request.user,
+            )
             last = workout.sets.aggregate(last=Max("order"))["last"]
             serializer.save(workout=workout, order=(last or 0) + 1)
 
@@ -176,7 +177,7 @@ def last_performance(request: Request, pk: int) -> Response:
     exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=pk)
     workouts = Workout.objects.filter(user=request.user, sets__exercise=exercise)
     exclude = request.query_params.get("exclude_workout", "")
-    if exclude.isdigit():
+    if exclude.isdecimal():
         workouts = workouts.exclude(pk=int(exclude))
 
     previous = workouts.order_by("-started_at").distinct().first()

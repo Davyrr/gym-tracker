@@ -1,3 +1,4 @@
+import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -74,3 +75,19 @@ def test_logged_in_writes_require_csrf_token(user):
     token = client.get(reverse("api-csrf")).cookies["csrftoken"].value
     response = client.post(reverse("api-exercises"), payload, format="json", HTTP_X_CSRFTOKEN=token)
     assert response.status_code == 201
+
+
+@pytest.mark.parametrize("url_name", ["api-login", "api-signup"])
+def test_login_and_signup_require_csrf_token(user, url_name):
+    """Otherwise another site could quietly log you in to someone else's account."""
+    client = APIClient(enforce_csrf_checks=True)
+    if url_name == "api-login":
+        payload = {"username": "lifter", "password": "test-pass-123"}
+    else:
+        payload = {"username": "newlifter", "password": PASSWORD}
+
+    assert client.post(reverse(url_name), payload, format="json").status_code == 403
+
+    token = client.get(reverse("api-csrf")).cookies["csrftoken"].value
+    response = client.post(reverse(url_name), payload, format="json", HTTP_X_CSRFTOKEN=token)
+    assert response.status_code in (200, 201)

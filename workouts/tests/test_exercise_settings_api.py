@@ -7,16 +7,6 @@ from django.urls import reverse
 from workouts.models import Exercise, ExerciseSettings
 
 
-@pytest.fixture
-def bench(db):
-    return Exercise.objects.get(name="Bench Press", owner=None)
-
-
-@pytest.fixture
-def squat(db):
-    return Exercise.objects.get(name="Back Squat", owner=None)
-
-
 def url(exercise):
     return reverse("api-exercise-settings", args=[exercise.id])
 

@@ -115,6 +115,12 @@ def test_workout_list_with_totals(auth_client, user, other_user):
     assert totals == [(0, Decimal("0")), (2, Decimal("1140"))]
 
 
+def test_admin_works_without_a_trailing_slash(api_client, db):
+    response = api_client.get("/admin")
+    assert response.status_code == 301
+    assert response.url == "/admin/"
+
+
 def test_spa_is_served_for_frontend_routes(api_client, db):
     for path in ["/", "/login", "/exercises"]:
         assert api_client.get(path).status_code == 200

@@ -12,5 +12,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include(api_patterns)),
     # Everything else is a React route (/, /login, /exercises, ...).
-    re_path(r"^(?!api/|admin/|static/).*$", spa, name="spa"),
+    re_path(r"^(?!(?:api|admin|static)(?:/|$)).*$", spa, name="spa"),
 ]
