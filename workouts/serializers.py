@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Exercise, Workout, WorkoutSet
+from .models import Exercise, ExerciseSettings, Workout, WorkoutSet
 
 
 class ExerciseSerializer(serializers.ModelSerializer):
@@ -115,3 +115,23 @@ class WorkoutDetailSerializer(DurationMixin, serializers.ModelSerializer):
             "sets",
         ]
         read_only_fields = ["date", "started_at", "finished_at"]
+
+
+class ExerciseSettingsSerializer(serializers.ModelSerializer):
+    """The rep range and weight jump used for suggestions on one exercise."""
+
+    is_custom = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ExerciseSettings
+        fields = ["rep_min", "rep_max", "increment_kg", "is_custom"]
+
+    def get_is_custom(self, obj: ExerciseSettings) -> bool:
+        return obj.pk is not None
+
+    def validate(self, attrs):
+        rep_min = attrs.get("rep_min", getattr(self.instance, "rep_min", None))
+        rep_max = attrs.get("rep_max", getattr(self.instance, "rep_max", None))
+        if rep_min is not None and rep_max is not None and rep_min > rep_max:
+            raise serializers.ValidationError({"rep_max": ["Must be at least the minimum reps."]})
+        return attrs

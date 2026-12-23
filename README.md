@@ -61,6 +61,7 @@ In development, the Vite dev server (hot reload) proxies `/api` to Django.
 | POST | `/api/exercises/` | Create a custom exercise |
 | GET | `/api/exercises/choices/` | Muscle groups and equipment options |
 | GET | `/api/exercises/:id/last-performance/` | Your sets from the last workout with this exercise |
+| GET, PUT, DELETE | `/api/exercises/:id/settings/` | Your rep range and weight jump for an exercise; DELETE resets to defaults |
 | GET | `/api/workouts/` | Your workouts with times, duration, set count and volume |
 | POST | `/api/workouts/` | Start a workout (409 if one is already in progress) |
 | GET | `/api/workouts/active/` | The workout in progress, to resume it (or `null`) |

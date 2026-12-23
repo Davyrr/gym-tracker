@@ -10,6 +10,11 @@ urlpatterns = [
         views.last_performance,
         name="api-exercise-last-performance",
     ),
+    path(
+        "exercises/<int:pk>/settings/",
+        views.exercise_settings,
+        name="api-exercise-settings",
+    ),
     path("workouts/", views.WorkoutListCreate.as_view(), name="api-workouts"),
     path("workouts/active/", views.active_workout, name="api-workout-active"),
     path("workouts/<int:pk>/", views.WorkoutDetail.as_view(), name="api-workout-detail"),

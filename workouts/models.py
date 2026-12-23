@@ -202,3 +202,38 @@ class RoutineExercise(models.Model):
 
     def __str__(self) -> str:
         return f"{self.exercise} {self.target_sets}×{self.target_reps}"
+
+
+class ExerciseSettings(models.Model):
+    """A user's own rep range and weight jump for one exercise.
+
+    Without a row here, the defaults from workouts.progression apply.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="exercise_settings"
+    )
+    exercise = models.ForeignKey(Exercise, on_delete=models.CASCADE, related_name="settings")
+    rep_min = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    rep_max = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+    increment_kg = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.25")), MaxValueValidator(Decimal("50"))],
+    )
+
+    class Meta:
+        verbose_name_plural = "exercise settings"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "exercise"], name="one_settings_row_per_user_exercise"
+            ),
+            models.CheckConstraint(
+                condition=Q(rep_min__gte=1) & Q(rep_min__lte=F("rep_max")),
+                name="rep_range_is_valid",
+            ),
+            models.CheckConstraint(condition=Q(increment_kg__gt=0), name="increment_is_positive"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} · {self.exercise}: {self.rep_min}–{self.rep_max}"

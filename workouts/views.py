@@ -9,9 +9,11 @@ from rest_framework.decorators import api_view
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from .models import Equipment, Exercise, MuscleGroup, Workout, WorkoutSet
+from .models import Equipment, Exercise, ExerciseSettings, MuscleGroup, Workout, WorkoutSet
+from .progression import DEFAULT_REP_MAX, DEFAULT_REP_MIN, default_increment
 from .serializers import (
     ExerciseSerializer,
+    ExerciseSettingsSerializer,
     PreviousSetSerializer,
     WorkoutDetailSerializer,
     WorkoutSetSerializer,
@@ -191,3 +193,43 @@ def last_performance(request: Request, pk: int) -> Response:
             }
         }
     )
+
+
+# ---- Per-exercise settings -------------------------------------------------
+
+
+def default_settings(user, exercise: Exercise) -> ExerciseSettings:
+    """An unsaved settings row holding the defaults for this exercise."""
+    return ExerciseSettings(
+        user=user,
+        exercise=exercise,
+        rep_min=DEFAULT_REP_MIN,
+        rep_max=DEFAULT_REP_MAX,
+        increment_kg=default_increment(exercise.muscle_group, exercise.equipment),
+    )
+
+
+def settings_for(user, exercise: Exercise) -> ExerciseSettings:
+    """The user's own settings for this exercise, or the defaults."""
+    saved = ExerciseSettings.objects.filter(user=user, exercise=exercise).first()
+    return saved or default_settings(user, exercise)
+
+
+@api_view(["GET", "PUT", "DELETE"])
+def exercise_settings(request: Request, pk: int) -> Response:
+    """GET the rep range and weight jump for an exercise, PUT your own,
+    or DELETE to go back to the defaults."""
+    exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=pk)
+
+    if request.method == "DELETE":
+        ExerciseSettings.objects.filter(user=request.user, exercise=exercise).delete()
+        return Response(ExerciseSettingsSerializer(default_settings(request.user, exercise)).data)
+
+    current = settings_for(request.user, exercise)
+    if request.method == "GET":
+        return Response(ExerciseSettingsSerializer(current).data)
+
+    serializer = ExerciseSettingsSerializer(current, data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save(user=request.user, exercise=exercise)
+    return Response(serializer.data)

@@ -86,5 +86,13 @@ export interface LastPerformance {
   last: { workout_id: number; date: string; sets: PreviousSet[] } | null;
 }
 
+/** Rep range and weight jump used for suggestions on one exercise. */
+export interface ExerciseSettings {
+  rep_min: number;
+  rep_max: number;
+  increment_kg: string; // decimal as string
+  is_custom: boolean; // false = the defaults
+}
+
 /** DRF validation errors: field name -> messages. */
 export type FieldErrors = Record<string, string[]>;

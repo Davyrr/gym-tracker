@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Exercise, Routine, RoutineExercise, Workout, WorkoutSet
+from .models import (
+    Exercise,
+    ExerciseSettings,
+    Routine,
+    RoutineExercise,
+    Workout,
+    WorkoutSet,
+)
 
 
 @admin.register(Exercise)
@@ -33,3 +40,9 @@ class RoutineExerciseInline(admin.TabularInline):
 class RoutineAdmin(admin.ModelAdmin):
     list_display = ["name", "user"]
     inlines = [RoutineExerciseInline]
+
+
+@admin.register(ExerciseSettings)
+class ExerciseSettingsAdmin(admin.ModelAdmin):
+    list_display = ["user", "exercise", "rep_min", "rep_max", "increment_kg"]
+    autocomplete_fields = ["exercise"]
