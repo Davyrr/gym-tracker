@@ -10,6 +10,11 @@ export interface SetDraft {
 
 export type ValidSet = { weight_kg: string; reps: number; rpe: string | null };
 
+/** Whether a number has at most `places` decimals, which is all the API stores. */
+function fitsDecimals(value: number, places: number): boolean {
+  return Number(value.toFixed(places)) === value;
+}
+
 /** Checks a set typed into the form; returns the values to send, or an error. */
 export function validateSet(
   draft: SetDraft,
@@ -23,15 +28,21 @@ export function validateSet(
   ) {
     return { ok: false, error: "Enter a weight (0 for bodyweight)." };
   }
+  if (!fitsDecimals(weight, 2)) {
+    return { ok: false, error: "Weight can have at most 2 decimals." };
+  }
   const reps = Number(draft.reps);
   if (!Number.isInteger(reps) || reps < 1 || reps > 999) {
-    return { ok: false, error: "Reps must be a whole number, at least 1." };
+    return { ok: false, error: "Reps must be a whole number from 1 to 999." };
   }
   let rpe: string | null = null;
   if (draft.rpe.trim() !== "") {
     const value = Number(draft.rpe);
     if (!Number.isFinite(value) || value < 1 || value > 10) {
       return { ok: false, error: "RPE must be between 1 and 10." };
+    }
+    if (!fitsDecimals(value, 1)) {
+      return { ok: false, error: "RPE can have at most 1 decimal, like 8.5." };
     }
     rpe = String(value);
   }

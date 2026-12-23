@@ -47,16 +47,18 @@ export function SetEntry({
 
   const [error, setError] = useState<string | null>(null);
 
-  const log = (set: { weight_kg: string; reps: number; rpe: string | null }) => {
+  const log = async (set: { weight_kg: string; reps: number; rpe: string | null }) => {
     setError(null);
     onLogged?.();
-    addSet.mutate(
-      { exercise: exerciseId, exercise_name: exerciseName, ...set },
-      {
-        onError: () =>
-          setError("Couldn't save that set. Check your connection and try again."),
-      },
-    );
+    try {
+      await addSet.mutateAsync({
+        exercise: exerciseId,
+        exercise_name: exerciseName,
+        ...set,
+      });
+    } catch {
+      setError("Couldn't save that set. Check your connection and try again.");
+    }
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -66,7 +68,7 @@ export function SetEntry({
       setError(result.error);
       return;
     }
-    log(result.set);
+    void log(result.set);
     // Keep the same numbers for the next set, which is usually what you want.
     setDraft({ ...values, rpe: "" });
   };
@@ -125,7 +127,7 @@ export function SetEntry({
             type="button"
             className="btn-secondary py-3"
             onClick={() =>
-              log({
+              void log({
                 weight_kg: formatKg(lastLogged.weight_kg),
                 reps: lastLogged.reps,
                 rpe: lastLogged.rpe,

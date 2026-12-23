@@ -46,6 +46,8 @@ function useAuthMutation(path: string) {
   return useMutation({
     mutationFn: (credentials: Credentials) => api.post<{ user: User }>(path, credentials),
     onSuccess: (data) => {
+      // Nothing cached for a previous user may show up for this one.
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== queryKeys.me[0] });
       // Logging in rotates the CSRF token; the response sets the new cookie.
       queryClient.setQueryData<MeResponse>(queryKeys.me, { user: data.user });
     },
@@ -174,6 +176,16 @@ export function useLastPerformance(exerciseId: number, excludeWorkoutId: number)
   });
 }
 
+/** After a past set changes, "last time" hints need to be looked up again. */
+function refreshAfterSetChange(queryClient: ReturnType<typeof useQueryClient>) {
+  return Promise.all([
+    refreshWorkoutLists(queryClient),
+    queryClient.invalidateQueries({ queryKey: ["last-performance"] }),
+  ]);
+}
+
+let nextTempId = -1;
+
 export interface AddSetInput extends NewWorkoutSet {
   exercise_name: string;
 }
@@ -181,13 +193,15 @@ export interface AddSetInput extends NewWorkoutSet {
 /**
  * Logs a set. The set appears instantly (an "optimistic update") with a
  * temporary negative id, and is swapped for the saved one when the API answers.
- * If the request fails, the screen goes back to how it was.
+ * If the request fails, that set disappears again; any others are left alone.
  */
 export function useAddSet(workoutId: number) {
   const queryClient = useQueryClient();
   const key = queryKeys.workout(workoutId);
 
   return useMutation({
+    // Save sets one at a time, so quick taps are stored in the order they were made.
+    scope: { id: `add-set:${workoutId}` },
     mutationFn: ({ exercise, weight_kg, reps, rpe }: AddSetInput) =>
       api.post<WorkoutSet>(`/workouts/${workoutId}/sets/`, {
         exercise,
@@ -199,7 +213,7 @@ export function useAddSet(workoutId: number) {
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<WorkoutDetail>(key);
-      const tempId = -Date.now();
+      const tempId = nextTempId--;
       if (previous) {
         const lastOrder = Math.max(0, ...previous.sets.map((s) => s.order));
         const optimistic: WorkoutSet = {
@@ -217,11 +231,15 @@ export function useAddSet(workoutId: number) {
           sets: [...previous.sets, optimistic],
         });
       }
-      return { previous, tempId };
+      return { tempId };
     },
 
     onError: (_error, _input, context) => {
-      if (context?.previous) queryClient.setQueryData(key, context.previous);
+      queryClient.setQueryData<WorkoutDetail>(key, (current) =>
+        current
+          ? { ...current, sets: current.sets.filter((s) => s.id !== context?.tempId) }
+          : current,
+      );
     },
 
     onSuccess: (saved, _input, context) => {
@@ -229,7 +247,12 @@ export function useAddSet(workoutId: number) {
         current
           ? {
               ...current,
-              sets: current.sets.map((s) => (s.id === context.tempId ? saved : s)),
+              sets: [
+                ...current.sets.filter(
+                  (s) => s.id !== context.tempId && s.id !== saved.id,
+                ),
+                saved,
+              ],
             }
           : current,
       );
@@ -255,50 +278,44 @@ export function useUpdateSet(workoutId: number) {
           : current,
       );
     },
-    onSettled: () => refreshWorkoutLists(queryClient),
+    onSettled: () => refreshAfterSetChange(queryClient),
   });
 }
 
-/** Delete a set. It disappears at once and comes back if the API refuses. */
+/** Delete a set. It disappears once the API has deleted it. */
 export function useDeleteSet(workoutId: number) {
   const queryClient = useQueryClient();
-  const key = queryKeys.workout(workoutId);
   return useMutation({
     mutationFn: (id: number) => api.delete(`/sets/${id}/`),
-    onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: key });
-      const previous = queryClient.getQueryData<WorkoutDetail>(key);
-      if (previous) {
-        queryClient.setQueryData<WorkoutDetail>(key, {
-          ...previous,
-          sets: previous.sets.filter((s) => s.id !== id),
-        });
-      }
-      return { previous };
+    onSuccess: (_data, id) => {
+      queryClient.setQueryData<WorkoutDetail>(queryKeys.workout(workoutId), (current) =>
+        current ? { ...current, sets: current.sets.filter((s) => s.id !== id) } : current,
+      );
     },
-    onError: (_error, _id, context) => {
-      if (context?.previous) queryClient.setQueryData(key, context.previous);
-    },
-    onSettled: () => refreshWorkoutLists(queryClient),
+    onSettled: () => refreshAfterSetChange(queryClient),
   });
 }
 
 // ---- Finishing ------------------------------------------------------------
 
-/** Saves the notes (if any), then finishes the workout. */
+/** Saves the notes if they changed, then finishes the workout. */
 export function useFinishWorkout(workoutId: number) {
   const queryClient = useQueryClient();
+  const key = queryKeys.workout(workoutId);
   return useMutation({
-    mutationFn: async (notes: string) => {
-      if (notes.trim()) {
-        await api.patch<WorkoutDetail>(`/workouts/${workoutId}/`, {
-          notes: notes.trim(),
-        });
+    mutationFn: async (input: string) => {
+      const notes = input.trim();
+      const saved = queryClient.getQueryData<WorkoutDetail>(key)?.notes ?? "";
+      if (notes !== saved) {
+        await api.patch<WorkoutDetail>(`/workouts/${workoutId}/`, { notes });
+        // Remember what was saved, in case finishing fails and is tried again.
+        queryClient.setQueryData<WorkoutDetail>(key, (current) =>
+          current ? { ...current, notes } : current,
+        );
       }
       return api.post<WorkoutDetail>(`/workouts/${workoutId}/finish/`);
     },
-    onSuccess: (workout) =>
-      queryClient.setQueryData(queryKeys.workout(workoutId), workout),
+    onSuccess: (workout) => queryClient.setQueryData(key, workout),
     onSettled: () => refreshWorkoutLists(queryClient),
   });
 }

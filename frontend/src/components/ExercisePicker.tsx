@@ -15,7 +15,7 @@ interface ExercisePickerProps {
 export function ExercisePicker({ onPick, onClose }: ExercisePickerProps) {
   const [query, setQuery] = useState("");
   const debounced = useDebouncedValue(query.trim(), 200);
-  const { data: exercises } = useExercises(debounced, "");
+  const { data: exercises, isPending } = useExercises(debounced, "");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -48,8 +48,12 @@ export function ExercisePicker({ onPick, onClose }: ExercisePickerProps) {
           </button>
         </div>
         <div className="overflow-y-auto">
-          {!exercises ? (
+          {isPending ? (
             <Spinner />
+          ) : !exercises ? (
+            <p role="alert" className="p-6 text-center text-sm text-red-600">
+              Couldn't load exercises. Check your connection and try again.
+            </p>
           ) : exercises.length === 0 ? (
             <p className="p-6 text-center text-sm text-slate-500">No exercises found.</p>
           ) : (

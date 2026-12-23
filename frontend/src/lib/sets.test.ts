@@ -21,6 +21,8 @@ describe("validateSet", () => {
     [{ weight: "", reps: "8", rpe: "" }, "Enter a weight"],
     [{ weight: "-5", reps: "8", rpe: "" }, "Enter a weight"],
     [{ weight: "abc", reps: "8", rpe: "" }, "Enter a weight"],
+    [{ weight: "82.555", reps: "8", rpe: "" }, "at most 2 decimals"],
+    [{ weight: "60", reps: "8", rpe: "8.25" }, "at most 1 decimal"],
     [{ weight: "60", reps: "0", rpe: "" }, "Reps must be"],
     [{ weight: "60", reps: "7.5", rpe: "" }, "Reps must be"],
     [{ weight: "60", reps: "8", rpe: "11" }, "RPE must be"],

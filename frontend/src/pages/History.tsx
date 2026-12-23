@@ -3,10 +3,10 @@ import { Link } from "react-router";
 import { useWorkouts } from "@/api/hooks";
 import type { WorkoutSummary } from "@/api/types";
 import { Spinner } from "@/components/Spinner";
-import { formatDay, formatDuration } from "@/lib/format";
+import { formatDay, formatDuration, formatTotalKg, plural } from "@/lib/format";
 
 export function History() {
-  const { data: workouts, isPending, isError } = useWorkouts();
+  const { data: workouts, isPending } = useWorkouts();
   const finished = workouts?.filter((w) => w.finished_at !== null) ?? [];
 
   return (
@@ -14,7 +14,7 @@ export function History() {
       <h1 className="text-2xl font-bold">History</h1>
       {isPending ? (
         <Spinner />
-      ) : isError ? (
+      ) : !workouts ? (
         <p className="mt-6 text-sm text-red-600">Couldn't load your workouts.</p>
       ) : finished.length === 0 ? (
         <p className="mt-6 text-slate-500">
@@ -23,7 +23,7 @@ export function History() {
       ) : (
         <>
           <p className="mt-1 text-sm text-slate-500">
-            {finished.length} workout{finished.length === 1 ? "" : "s"}
+            {plural(finished.length, "workout")}
           </p>
           <ul className="mt-4 space-y-3">
             {finished.map((workout) => (
@@ -41,8 +41,8 @@ export function History() {
 function WorkoutItem({ workout }: { workout: WorkoutSummary }) {
   const details = [
     workout.duration_seconds !== null ? formatDuration(workout.duration_seconds) : null,
-    `${workout.set_count} set${workout.set_count === 1 ? "" : "s"}`,
-    `${Math.round(Number(workout.total_volume)).toLocaleString("en-US")} kg`,
+    plural(workout.set_count, "set"),
+    formatTotalKg(workout.total_volume),
   ].filter(Boolean);
 
   return (

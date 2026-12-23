@@ -2,11 +2,11 @@ import { Link, useNavigate } from "react-router";
 
 import { useActiveWorkout, useMe, useStartWorkout, useWorkouts } from "@/api/hooks";
 import { Spinner } from "@/components/Spinner";
-import { formatDay, formatTime } from "@/lib/format";
+import { formatDay, formatTime, formatTotalKg, plural } from "@/lib/format";
 
 export function Dashboard() {
   const { data: user } = useMe();
-  const { data: workouts, isPending, isError } = useWorkouts();
+  const { data: workouts, isPending } = useWorkouts();
   const finished = workouts?.filter((w) => w.finished_at !== null) ?? [];
 
   return (
@@ -19,7 +19,7 @@ export function Dashboard() {
         <h2 className="font-semibold">Recent workouts</h2>
         {isPending ? (
           <Spinner />
-        ) : isError ? (
+        ) : !workouts ? (
           <p className="mt-2 text-sm text-red-600">Couldn't load your workouts.</p>
         ) : finished.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">
@@ -40,8 +40,8 @@ export function Dashboard() {
                   >
                     <span>{formatDay(workout.date)}</span>
                     <span className="text-slate-500">
-                      {workout.set_count} sets ·{" "}
-                      {Math.round(Number(workout.total_volume))} kg
+                      {plural(workout.set_count, "set")} ·{" "}
+                      {formatTotalKg(workout.total_volume)}
                     </span>
                   </Link>
                 </li>
@@ -79,7 +79,8 @@ function WorkoutAction() {
         <span>
           <span className="block text-lg font-semibold">Resume workout</span>
           <span className="text-sm text-emerald-100">
-            Started {formatTime(active.started_at)} · {active.sets.length} sets logged
+            Started {formatTime(active.started_at)} · {plural(active.sets.length, "set")}{" "}
+            logged
           </span>
         </span>
         <span aria-hidden="true" className="text-2xl">

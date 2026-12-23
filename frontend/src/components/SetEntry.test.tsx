@@ -176,6 +176,43 @@ describe("logging sets", () => {
   });
 });
 
+describe("logging sets quickly on a slow connection", () => {
+  it("keeps the second set when the first one fails", async () => {
+    let failFirst: () => void = () => undefined;
+    let requests = 0;
+    workoutApi([makeSet({ weight_kg: "80.00", reps: 8 })], {
+      "POST /api/workouts/7/sets/": async () => {
+        requests += 1;
+        if (requests === 1) {
+          await new Promise<void>((resolve) => (failFirst = resolve));
+          return { status: 500, body: { detail: "Server error" } };
+        }
+        return { status: 201, body: makeSet({ id: 201, order: 2, weight_kg: "80.00" }) };
+      },
+    });
+    const { user } = renderApp("/workouts/7");
+    const card = await benchCard();
+
+    await user.click(within(card).getByRole("button", { name: "Same again" }));
+    await user.click(within(card).getByRole("button", { name: "Same again" }));
+    expect(loggedSets(card)).toHaveLength(3);
+    // Finishing now would leave the unsaved sets behind.
+    expect(screen.getByRole("button", { name: "Finish workout" })).toBeDisabled();
+    failFirst();
+
+    expect(await within(card).findByRole("alert")).toHaveTextContent(
+      "Couldn't save that set",
+    );
+    await waitFor(() =>
+      expect(
+        within(card).getByRole("button", { name: "Edit set 2" }),
+      ).toBeInTheDocument(),
+    );
+    expect(loggedSets(card)).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Finish workout" })).toBeEnabled();
+  });
+});
+
 describe("rest timer", () => {
   it("starts after you log a set, and can be skipped", async () => {
     workoutApi([makeSet({ weight_kg: "80.00", reps: 8 })]);

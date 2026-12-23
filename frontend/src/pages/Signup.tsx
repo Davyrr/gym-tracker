@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
-import { ApiError } from "@/api/client";
+import { ApiError, formErrorMessage } from "@/api/client";
 import { useSignup } from "@/api/hooks";
 import { FormField } from "@/components/FormField";
 
@@ -23,6 +23,7 @@ export function Signup() {
   };
 
   const fieldErrors = signup.error instanceof ApiError ? signup.error.fieldErrors : {};
+  const formError = formErrorMessage(signup.error);
   // Password validators may report under "password" or "non_field_errors".
   const passwordErrors = [
     ...(fieldErrors.password ?? []),
@@ -32,24 +33,30 @@ export function Signup() {
   return (
     <div className="card mx-auto max-w-sm p-6">
       <h1 className="text-xl font-bold">Create an account</h1>
+      {formError && (
+        <p role="alert" className="mt-3 text-sm text-red-600">
+          {formError}
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <FormField label="Username" errors={fieldErrors.username}>
-          {(id) => (
+          {(field) => (
             <input
-              id={id}
+              {...field}
               className="input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
+              autoCapitalize="none"
               autoFocus
               required
             />
           )}
         </FormField>
         <FormField label="Password" errors={passwordErrors}>
-          {(id) => (
+          {(field) => (
             <input
-              id={id}
+              {...field}
               type="password"
               className="input"
               value={password}
@@ -63,9 +70,9 @@ export function Signup() {
           label="Confirm password"
           errors={mismatch ? ["Passwords don't match."] : undefined}
         >
-          {(id) => (
+          {(field) => (
             <input
-              id={id}
+              {...field}
               type="password"
               className="input"
               value={confirm}

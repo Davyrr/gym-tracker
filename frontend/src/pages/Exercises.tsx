@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 
-import { ApiError } from "@/api/client";
+import { ApiError, formErrorMessage } from "@/api/client";
 import { useCreateExercise, useExerciseChoices, useExercises } from "@/api/hooks";
 import type { NewExercise, Option } from "@/api/types";
 import { FormField } from "@/components/FormField";
 import { Spinner } from "@/components/Spinner";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { plural } from "@/lib/format";
 
 export function Exercises() {
   // Search and filter live in the URL, so they survive reloads and can be shared.
@@ -15,7 +16,7 @@ export function Exercises() {
   const muscle = searchParams.get("muscle") ?? "";
   const debouncedQuery = useDebouncedValue(query.trim(), 250);
 
-  const { data: exercises, isPending, isError } = useExercises(debouncedQuery, muscle);
+  const { data: exercises, isPending } = useExercises(debouncedQuery, muscle);
   const { data: choices } = useExerciseChoices();
 
   const updateParam = (key: string, value: string) => {
@@ -56,12 +57,12 @@ export function Exercises() {
       <div className="mt-4">
         {isPending ? (
           <Spinner />
-        ) : isError ? (
+        ) : !exercises ? (
           <p className="text-sm text-red-600">Couldn't load exercises.</p>
         ) : (
           <>
             <p className="mb-2 text-sm text-slate-500">
-              {exercises.length} exercise{exercises.length === 1 ? "" : "s"}
+              {plural(exercises.length, "exercise")}
             </p>
             <ul className="card divide-y divide-slate-100">
               {exercises.map((exercise) => (
@@ -128,6 +129,7 @@ function AddExerciseForm({ muscleGroups, equipment }: AddExerciseFormProps) {
   };
 
   const errors = create.error instanceof ApiError ? create.error.fieldErrors : {};
+  const formError = formErrorMessage(create.error);
   const set = (key: keyof NewExercise) => (value: string) => {
     setAdded(null);
     setForm((current) => ({ ...current, [key]: value }));
@@ -144,11 +146,16 @@ function AddExerciseForm({ muscleGroups, equipment }: AddExerciseFormProps) {
           Added “{added}”.
         </p>
       )}
+      {formError && (
+        <p role="alert" className="mt-3 text-sm text-red-600">
+          {formError}
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-3">
         <FormField label="Name" errors={errors.name}>
-          {(id) => (
+          {(field) => (
             <input
-              id={id}
+              {...field}
               className="input"
               placeholder="e.g. Cable Y-Raise"
               value={form.name}
@@ -159,9 +166,9 @@ function AddExerciseForm({ muscleGroups, equipment }: AddExerciseFormProps) {
           )}
         </FormField>
         <FormField label="Muscle group" errors={errors.muscle_group}>
-          {(id) => (
+          {(field) => (
             <select
-              id={id}
+              {...field}
               className="input"
               value={form.muscle_group}
               onChange={(e) => set("muscle_group")(e.target.value)}
@@ -175,9 +182,9 @@ function AddExerciseForm({ muscleGroups, equipment }: AddExerciseFormProps) {
           )}
         </FormField>
         <FormField label="Equipment" errors={errors.equipment}>
-          {(id) => (
+          {(field) => (
             <select
-              id={id}
+              {...field}
               className="input"
               value={form.equipment}
               onChange={(e) => set("equipment")(e.target.value)}

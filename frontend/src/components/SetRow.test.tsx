@@ -35,7 +35,8 @@ function workoutApi(options: { finished?: boolean; failDelete?: boolean } = {}) 
       );
       return { body: sets[1] };
     },
-    "DELETE /api/sets/2/": () => {
+    "DELETE /api/sets/2/": async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50)); // a real request takes a moment
       if (options.failDelete) return { status: 500, body: { detail: "Server error" } };
       sets = sets.filter((s) => s.id !== 2);
       return { status: 204 };
@@ -113,7 +114,7 @@ describe("editing and deleting sets", () => {
     expect(setTexts(c)[0]).toContain("80 kg × 8");
   });
 
-  it("brings the set back if deleting fails", async () => {
+  it("keeps the set and explains if deleting fails", async () => {
     workoutApi({ failDelete: true });
     const { user } = renderApp("/workouts/7");
     const c = await card();
@@ -121,7 +122,7 @@ describe("editing and deleting sets", () => {
     await user.click(within(c).getByRole("button", { name: "Edit set 2" }));
     await user.click(within(c).getByRole("button", { name: "Delete" }));
 
-    // The set is back, with its editor still open and an explanation.
+    // The set is still there, with its editor open and an explanation.
     expect(await within(c).findByRole("alert")).toHaveTextContent(
       "Couldn't delete the set",
     );

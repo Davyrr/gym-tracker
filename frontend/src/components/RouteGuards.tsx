@@ -2,16 +2,20 @@ import { Navigate, Outlet, useLocation } from "react-router";
 
 import { useMe } from "@/api/hooks";
 
+import { ConnectionError } from "./ConnectionError";
 import { Spinner } from "./Spinner";
 
 /** Only for logged-in users; others are sent to /login and back afterwards. */
 export function RequireAuth() {
-  const { data: user, isPending } = useMe();
+  const { data: user, isPending, refetch } = useMe();
   const location = useLocation();
 
   if (isPending) return <Spinner />;
+  // No answer is not the same as "not logged in" (null).
+  if (user === undefined) return <ConnectionError onRetry={() => void refetch()} />;
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    const from = location.pathname + location.search;
+    return <Navigate to="/login" replace state={{ from }} />;
   }
   return <Outlet />;
 }

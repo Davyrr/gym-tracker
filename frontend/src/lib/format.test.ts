@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDuration, formatKg, formatVolume } from "./format";
+import { formatDuration, formatKg, formatVolume, plural } from "./format";
 
 describe("format helpers", () => {
   it.each([
@@ -29,4 +29,28 @@ describe("format helpers", () => {
       ]),
     ).toBe("1,160 kg");
   });
+});
+
+describe("plural", () => {
+  it.each([
+    [0, "0 sets"],
+    [1, "1 set"],
+    [3, "3 sets"],
+  ])("plural(%i) = %s", (count, text) => {
+    expect(plural(count, "set")).toBe(text);
+  });
+});
+
+describe("formatDay", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each(["America/Los_Angeles", "Europe/Prague", "Pacific/Auckland"])(
+    "shows the same day in %s",
+    async (timeZone) => {
+      vi.stubEnv("TZ", timeZone);
+      vi.resetModules(); // the formatter is created when the module loads
+      const { formatDay } = await import("./format");
+      expect(formatDay("2026-12-21")).toBe("Mon 21 Dec");
+    },
+  );
 });

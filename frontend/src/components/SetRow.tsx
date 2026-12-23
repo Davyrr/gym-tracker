@@ -97,7 +97,6 @@ function SetEditor({ set, number, workoutId, onDone }: SetEditorProps) {
   };
 
   const handleDelete = () => {
-    // The set disappears straight away; if the API refuses, it comes back.
     remove.mutate(set.id, {
       onError: () => setError("Couldn't delete the set. Try again."),
     });
@@ -149,7 +148,7 @@ function SetEditor({ set, number, workoutId, onDone }: SetEditorProps) {
           onClick={handleDelete}
           disabled={busy}
         >
-          Delete
+          {remove.isPending ? "Deleting…" : "Delete"}
         </button>
       </div>
     </form>

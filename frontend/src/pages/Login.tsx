@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
-import { ApiError } from "@/api/client";
+import { formErrorMessage } from "@/api/client";
 import { useLogin } from "@/api/hooks";
 import { FormField } from "@/components/FormField";
 
@@ -16,34 +16,35 @@ export function Login() {
     login.mutate({ username, password });
   };
 
-  const error = login.error instanceof ApiError ? login.error : null;
+  const error = formErrorMessage(login.error);
 
   return (
     <div className="card mx-auto max-w-sm p-6">
       <h1 className="text-xl font-bold">Log in</h1>
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-600">
-          {error.message}
+          {error}
         </p>
       )}
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <FormField label="Username">
-          {(id) => (
+          {(field) => (
             <input
-              id={id}
+              {...field}
               className="input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
+              autoCapitalize="none"
               autoFocus
               required
             />
           )}
         </FormField>
         <FormField label="Password">
-          {(id) => (
+          {(field) => (
             <input
-              id={id}
+              {...field}
               type="password"
               className="input"
               value={password}

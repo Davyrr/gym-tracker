@@ -12,15 +12,22 @@ import { SetRow } from "@/components/SetRow";
 import { Spinner } from "@/components/Spinner";
 import { useRestTimer } from "@/hooks/useRestTimer";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
-import { formatDay, formatDuration, formatTime, formatVolume } from "@/lib/format";
+import {
+  formatDay,
+  formatDuration,
+  formatTime,
+  formatVolume,
+  plural,
+} from "@/lib/format";
 
 export function WorkoutLog() {
   const id = Number(useParams().id);
   const { data: workout, isPending, error } = useWorkout(id);
 
   if (isPending) return <Spinner />;
-  if (error) {
-    const notFound = error instanceof ApiError && error.status === 404;
+  const notFound = error instanceof ApiError && error.status === 404;
+  // If only a refresh failed, keep showing the workout we already have.
+  if (!workout || notFound) {
     return (
       <div className="py-12 text-center">
         <p className="text-slate-600">
@@ -68,8 +75,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
           <p className="mt-2 text-sm text-slate-600" aria-label="Workout summary">
             {workout.duration_seconds !== null &&
               `${formatDuration(workout.duration_seconds)} · `}
-            {workout.sets.length} set{workout.sets.length === 1 ? "" : "s"} ·{" "}
-            {formatVolume(workout.sets)}
+            {plural(workout.sets.length, "set")} · {formatVolume(workout.sets)}
           </p>
         )}
         {!workout.is_active && workout.notes && (

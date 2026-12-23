@@ -67,3 +67,16 @@ export const api = {
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
   delete: (path: string) => request<undefined>("DELETE", path),
 };
+
+/**
+ * The message to show above a form when a submit fails, or null when there is
+ * nothing to add because the errors are already shown next to their fields.
+ */
+export function formErrorMessage(error: Error | null): string | null {
+  if (!error) return null;
+  if (error instanceof ApiError) {
+    if (Object.keys(error.fieldErrors).length > 0) return null;
+    if (error.status < 500) return error.message;
+  }
+  return "Couldn't reach the server. Check your connection and try again.";
+}

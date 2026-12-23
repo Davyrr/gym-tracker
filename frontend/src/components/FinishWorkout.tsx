@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 
 import { useDiscardWorkout, useFinishWorkout } from "@/api/hooks";
 import type { WorkoutDetail } from "@/api/types";
+import { plural } from "@/lib/format";
 
 /** Notes, "Finish workout" and "Discard workout" at the bottom of the screen. */
 export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
@@ -12,6 +13,7 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
   const discard = useDiscardWorkout(workout.id);
   const navigate = useNavigate();
   const notesId = useId();
+  const savingSet = workout.sets.some((s) => s.id < 0);
   const savedSets = workout.sets.filter((s) => s.id > 0).length;
 
   return (
@@ -36,7 +38,7 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
       <button
         type="button"
         className="btn-primary mt-3 w-full py-3 text-lg"
-        disabled={savedSets === 0 || finish.isPending}
+        disabled={savedSets === 0 || savingSet || finish.isPending}
         onClick={() => finish.mutate(notes)}
       >
         {finish.isPending ? "Finishing…" : "Finish workout"}
@@ -56,8 +58,8 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
           >
             <p className="text-red-800">
               Discard this workout
-              {savedSets > 0 && ` and its ${savedSets} set${savedSets === 1 ? "" : "s"}`}?
-              This can't be undone.
+              {savedSets > 0 && ` and its ${plural(savedSets, "set")}`}? This can't be
+              undone.
             </p>
             <div className="mt-2 flex justify-center gap-2">
               <button
