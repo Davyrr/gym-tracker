@@ -10,11 +10,21 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from .models import Equipment, Exercise, ExerciseSettings, MuscleGroup, Workout, WorkoutSet
-from .progression import DEFAULT_REP_MAX, DEFAULT_REP_MIN, default_increment
+from .progression import (
+    DEFAULT_REP_MAX,
+    DEFAULT_REP_MIN,
+    SESSIONS_NEEDED,
+    LoggedSet,
+    Session,
+    Settings,
+    default_increment,
+    suggest_next,
+)
 from .serializers import (
     ExerciseSerializer,
     ExerciseSettingsSerializer,
     PreviousSetSerializer,
+    SuggestionSerializer,
     WorkoutDetailSerializer,
     WorkoutSetSerializer,
     WorkoutSummarySerializer,
@@ -168,6 +178,17 @@ class WorkoutSetDetail(generics.RetrieveUpdateDestroyAPIView):
         return WorkoutSet.objects.filter(workout__user=self.request.user).select_related("exercise")
 
 
+def past_workouts(request: Request, exercise: Exercise):
+    """The user's workouts that included this exercise, most recent first.
+
+    ?exclude_workout=<id> skips the workout you're logging right now."""
+    workouts = Workout.objects.filter(user=request.user, sets__exercise=exercise)
+    exclude = request.query_params.get("exclude_workout", "")
+    if exclude.isdecimal():
+        workouts = workouts.exclude(pk=int(exclude))
+    return workouts.order_by("-started_at").distinct()
+
+
 @api_view(["GET"])
 def last_performance(request: Request, pk: int) -> Response:
     """The sets from the most recent workout that included this exercise, so the
@@ -175,12 +196,7 @@ def last_performance(request: Request, pk: int) -> Response:
 
     ?exclude_workout=<id> skips the workout you're logging right now."""
     exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=pk)
-    workouts = Workout.objects.filter(user=request.user, sets__exercise=exercise)
-    exclude = request.query_params.get("exclude_workout", "")
-    if exclude.isdecimal():
-        workouts = workouts.exclude(pk=int(exclude))
-
-    previous = workouts.order_by("-started_at").distinct().first()
+    previous = past_workouts(request, exercise).first()
     if previous is None:
         return Response({"last": None})
 
@@ -234,3 +250,28 @@ def exercise_settings(request: Request, pk: int) -> Response:
     serializer.is_valid(raise_exception=True)
     serializer.save(user=request.user, exercise=exercise)
     return Response(serializer.data)
+
+
+# ---- Suggestions -----------------------------------------------------------
+
+
+@api_view(["GET"])
+def exercise_suggestion(request: Request, pk: int) -> Response:
+    """What to lift next: a weight, a rep target and the reason, or null if
+    you haven't done this exercise before.
+
+    ?exclude_workout=<id> skips the workout you're logging right now."""
+    exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=pk)
+    sets = WorkoutSet.objects.filter(exercise=exercise).order_by("order", "id")
+    workouts = past_workouts(request, exercise).prefetch_related(Prefetch("sets", queryset=sets))
+    sessions = [
+        Session([LoggedSet(s.weight_kg, s.reps) for s in workout.sets.all()])
+        for workout in workouts[:SESSIONS_NEEDED]
+    ]
+
+    chosen = settings_for(request.user, exercise)
+    suggestion = suggest_next(
+        sessions,
+        Settings(rep_min=chosen.rep_min, rep_max=chosen.rep_max, increment_kg=chosen.increment_kg),
+    )
+    return Response({"suggestion": SuggestionSerializer(suggestion).data if suggestion else None})

@@ -26,6 +26,7 @@ DEFAULT_REP_MAX = 12
 SMALL_INCREMENT = Decimal("2.5")
 LARGE_INCREMENT = Decimal("5")
 DELOAD_FACTOR = Decimal("0.9")
+SESSIONS_NEEDED = 2  # suggest_next never looks further back than this
 
 # Big lower-body lifts can take bigger jumps than, say, a curl.
 _LOWER_BODY = {"quads", "hamstrings", "glutes"}

@@ -135,3 +135,12 @@ class ExerciseSettingsSerializer(serializers.ModelSerializer):
         if rep_min is not None and rep_max is not None and rep_min > rep_max:
             raise serializers.ValidationError({"rep_max": ["Must be at least the minimum reps."]})
         return attrs
+
+
+class SuggestionSerializer(serializers.Serializer):
+    """Read-only view of a progression.Suggestion."""
+
+    weight_kg = serializers.DecimalField(max_digits=7, decimal_places=2)
+    reps = serializers.IntegerField()
+    kind = serializers.CharField()
+    reason = serializers.CharField()

@@ -15,6 +15,11 @@ urlpatterns = [
         views.exercise_settings,
         name="api-exercise-settings",
     ),
+    path(
+        "exercises/<int:pk>/suggestion/",
+        views.exercise_suggestion,
+        name="api-exercise-suggestion",
+    ),
     path("workouts/", views.WorkoutListCreate.as_view(), name="api-workouts"),
     path("workouts/active/", views.active_workout, name="api-workout-active"),
     path("workouts/<int:pk>/", views.WorkoutDetail.as_view(), name="api-workout-detail"),
