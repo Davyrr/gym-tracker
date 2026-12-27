@@ -1,3 +1,4 @@
+from collections import defaultdict
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
@@ -20,9 +21,12 @@ from .progression import (
     default_increment,
     suggest_next,
 )
+from .records import best_sets, new_records
 from .serializers import (
+    ExerciseRecordSerializer,
     ExerciseSerializer,
     ExerciseSettingsSerializer,
+    NewRecordSerializer,
     PreviousSetSerializer,
     SuggestionSerializer,
     WorkoutDetailSerializer,
@@ -275,3 +279,47 @@ def exercise_suggestion(request: Request, pk: int) -> Response:
         Settings(rep_min=chosen.rep_min, rep_max=chosen.rep_max, increment_kg=chosen.increment_kg),
     )
     return Response({"suggestion": SuggestionSerializer(suggestion).data if suggestion else None})
+
+
+# ---- Records ---------------------------------------------------------------
+
+
+def oldest_first(sets):
+    """The order in which the sets were done, across workouts."""
+    return sets.order_by("workout__started_at", "order", "id")
+
+
+@api_view(["GET"])
+def exercise_records(request: Request, pk: int) -> Response:
+    """Your all-time bests for an exercise: heaviest weight and estimated
+    1-rep max, and most reps without added weight."""
+    exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=pk)
+    sets = WorkoutSet.objects.filter(workout__user=request.user, exercise=exercise)
+    records = best_sets(oldest_first(sets.select_related("workout")))
+    return Response({"records": ExerciseRecordSerializer(records, many=True).data})
+
+
+@api_view(["GET"])
+def workout_records(request: Request, pk: int) -> Response:
+    """The records this workout broke, compared with the workouts before it."""
+    workout = get_object_or_404(Workout, pk=pk, user=request.user)
+    # Exercises in the order they were first done.
+    sets_by_exercise = defaultdict(list)
+    for workout_set in workout.sets.select_related("exercise").order_by("order", "id"):
+        sets_by_exercise[workout_set.exercise_id].append(workout_set)
+
+    earlier_by_exercise = defaultdict(list)
+    earlier_sets = WorkoutSet.objects.filter(
+        workout__user=request.user,
+        workout__started_at__lt=workout.started_at,
+        exercise__in=sets_by_exercise,
+    )
+    for workout_set in oldest_first(earlier_sets):
+        earlier_by_exercise[workout_set.exercise_id].append(workout_set)
+
+    records = [
+        record
+        for exercise_id, sets in sets_by_exercise.items()
+        for record in new_records(sets, earlier_by_exercise[exercise_id])
+    ]
+    return Response({"records": NewRecordSerializer(records, many=True).data})

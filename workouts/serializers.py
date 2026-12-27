@@ -144,3 +144,28 @@ class SuggestionSerializer(serializers.Serializer):
     reps = serializers.IntegerField()
     kind = serializers.CharField()
     reason = serializers.CharField()
+
+
+class RecordSerializer(serializers.Serializer):
+    """Read-only view of a records.Record, with the set that earned it."""
+
+    kind = serializers.CharField()
+    value = serializers.CharField()  # kg, or a number of reps
+    set_id = serializers.IntegerField(source="set.id")
+    weight_kg = serializers.DecimalField(source="set.weight_kg", max_digits=6, decimal_places=2)
+    reps = serializers.IntegerField(source="set.reps")
+
+
+class ExerciseRecordSerializer(RecordSerializer):
+    """One of your all-time bests, with the workout it's from."""
+
+    workout_id = serializers.IntegerField(source="set.workout_id")
+    date = serializers.DateField(source="set.workout.date")
+
+
+class NewRecordSerializer(RecordSerializer):
+    """A record broken in a workout, with what it beat."""
+
+    previous = serializers.CharField()
+    exercise = serializers.IntegerField(source="set.exercise_id")
+    exercise_name = serializers.CharField(source="set.exercise.name")

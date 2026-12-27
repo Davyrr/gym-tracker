@@ -1,4 +1,4 @@
-# 🏋️ Gym Tracker
+# Gym Tracker
 
 ![CI](https://github.com/Davyrr/gym-tracker/actions/workflows/ci.yml/badge.svg)
 
@@ -63,11 +63,13 @@ In development, the Vite dev server (hot reload) proxies `/api` to Django.
 | GET | `/api/exercises/:id/last-performance/` | Your sets from the last workout with this exercise |
 | GET, PUT, DELETE | `/api/exercises/:id/settings/` | Your rep range and weight jump for an exercise; DELETE resets to defaults |
 | GET | `/api/exercises/:id/suggestion/` | Suggested weight and reps for next time, with the reason (or `null`) |
+| GET | `/api/exercises/:id/records/` | Your all-time bests: weight, estimated 1RM, bodyweight reps |
 | GET | `/api/workouts/` | Your workouts with times, duration, set count and volume |
 | POST | `/api/workouts/` | Start a workout (409 if one is already in progress) |
 | GET | `/api/workouts/active/` | The workout in progress, to resume it (or `null`) |
 | GET, PATCH, DELETE | `/api/workouts/:id/` | A workout with its sets; edit notes; discard |
 | POST | `/api/workouts/:id/finish/` | Finish a workout |
+| GET | `/api/workouts/:id/records/` | The records broken in that workout, and what they beat |
 | POST | `/api/workouts/:id/sets/` | Log a set (weight, reps, optional RPE) |
 | PATCH, DELETE | `/api/sets/:id/` | Fix or remove a set |
 

@@ -20,10 +20,16 @@ urlpatterns = [
         views.exercise_suggestion,
         name="api-exercise-suggestion",
     ),
+    path(
+        "exercises/<int:pk>/records/",
+        views.exercise_records,
+        name="api-exercise-records",
+    ),
     path("workouts/", views.WorkoutListCreate.as_view(), name="api-workouts"),
     path("workouts/active/", views.active_workout, name="api-workout-active"),
     path("workouts/<int:pk>/", views.WorkoutDetail.as_view(), name="api-workout-detail"),
     path("workouts/<int:pk>/finish/", views.finish_workout, name="api-workout-finish"),
+    path("workouts/<int:pk>/records/", views.workout_records, name="api-workout-records"),
     path("workouts/<int:pk>/sets/", views.WorkoutSetCreate.as_view(), name="api-workout-sets"),
     path("sets/<int:pk>/", views.WorkoutSetDetail.as_view(), name="api-set-detail"),
 ]
