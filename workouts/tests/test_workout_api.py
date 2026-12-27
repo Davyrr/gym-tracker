@@ -221,3 +221,21 @@ def test_list_uses_a_fixed_number_of_queries(
     # Session + user + workouts + prefetched sets, however many workouts there are.
     with django_assert_max_num_queries(5):
         auth_client.get(reverse("api-workouts"))
+
+
+def test_list_is_newest_first(auth_client, user):
+    # Created out of order on purpose: the date decides, not the id.
+    now = timezone.now()
+    ids = {}
+    for days_ago in [3, 9, 1, 6]:
+        started = now - timedelta(days=days_ago)
+        ids[days_ago] = Workout.objects.create(
+            user=user,
+            date=timezone.localdate(started),
+            started_at=started,
+            finished_at=started + timedelta(hours=1),
+        ).id
+
+    listed = [w["id"] for w in auth_client.get(reverse("api-workouts")).json()]
+
+    assert listed == [ids[1], ids[3], ids[6], ids[9]]

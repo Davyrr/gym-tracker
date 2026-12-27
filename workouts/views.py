@@ -86,7 +86,7 @@ class WorkoutListCreate(generics.ListCreateAPIView):
         return WorkoutSummarySerializer
 
     def get_queryset(self):
-        return user_workouts(self.request).annotate(
+        workouts = user_workouts(self.request).annotate(
             set_count=Count("sets"),
             volume=Coalesce(
                 Sum(F("sets__weight_kg") * F("sets__reps"), output_field=DecimalField()),
@@ -94,6 +94,8 @@ class WorkoutListCreate(generics.ListCreateAPIView):
                 output_field=DecimalField(),
             ),
         )
+        # Django ignores the model's default ordering in queries that group rows.
+        return workouts.order_by("-date", "-started_at")
 
     def create(self, request: Request, *args, **kwargs) -> Response:
         active = Workout.objects.filter(user=request.user, finished_at__isnull=True).first()
