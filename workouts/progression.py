@@ -132,13 +132,15 @@ def suggest_next(sessions: Sequence[Session], settings: Settings) -> Suggestion 
     # Fell short of the range. Twice in a row at this weight means it's time to back off.
     if len(sessions) > 1 and _fell_short_at(sessions[1], weight, settings.rep_min):
         new_weight = _round_down(weight * DELOAD_FACTOR, settings.increment_kg)
-        return Suggestion(
-            new_weight,
-            settings.rep_min,
-            Kind.DELOAD,
-            f"You've fallen short of {settings.rep_min} reps at {kg} kg twice, "
-            f"so drop to {_kg(new_weight)} kg and build back up.",
-        )
+        # At the lightest loadable weight there is nothing to drop to, so repeat it instead.
+        if new_weight < weight:
+            return Suggestion(
+                new_weight,
+                settings.rep_min,
+                Kind.DELOAD,
+                f"You've fallen short of {settings.rep_min} reps at {kg} kg twice, "
+                f"so drop to {_kg(new_weight)} kg and build back up.",
+            )
 
     return Suggestion(
         weight,
@@ -154,9 +156,11 @@ def _fell_short_at(session: Session, weight: Decimal, rep_min: int) -> bool:
 
 
 def _round_down(value: Decimal, step: Decimal) -> Decimal:
-    """Round down to a weight you can actually load, e.g. 72.9 → 72.5 with 2.5 kg steps."""
+    """Round down to a weight you can actually load, e.g. 72.9 → 72.5 with 2.5 kg steps.
+
+    Never less than one step: 0 kg would turn a weighted exercise into a bodyweight one."""
     rounded = (value / step).to_integral_value(rounding=ROUND_FLOOR) * step
-    return max(rounded, Decimal("0"))
+    return max(rounded, step)
 
 
 def _kg(value: Decimal) -> str:

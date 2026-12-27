@@ -18,7 +18,7 @@ describe("RestTimer", () => {
     );
     rerender(<RestTimer remaining={-1} onAdjust={vi.fn()} onSkip={vi.fn()} />);
 
-    expect(screen.getByRole("timer")).toHaveTextContent("Rest over, next set!");
+    expect(screen.getByRole("timer")).toHaveTextContent("Rest over");
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "15 seconds more" }),

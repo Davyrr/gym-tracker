@@ -38,7 +38,7 @@ describe("authentication", () => {
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(
-      await screen.findByRole("heading", { name: /hey lifter/i }),
+      await screen.findByRole("heading", { name: /welcome, lifter/i }),
     ).toBeInTheDocument();
     const loginCall = fetchMock.mock.calls.find(([url]) => String(url).includes("login"));
     expect(JSON.parse(String(loginCall?.[1]?.body))).toEqual({
@@ -159,7 +159,7 @@ describe("authentication", () => {
     online = true;
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(
-      await screen.findByRole("heading", { name: /hey lifter/i }),
+      await screen.findByRole("heading", { name: /welcome, lifter/i }),
     ).toBeInTheDocument();
   });
 
@@ -209,7 +209,7 @@ describe("authentication", () => {
     await user.type(screen.getByLabelText("Password"), "secret-pass");
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
-    await screen.findByRole("heading", { name: /hey lifter/i });
+    await screen.findByRole("heading", { name: /welcome, lifter/i });
     expect(queryClient.getQueryData(["workouts", 7])).toBeUndefined();
   });
 

@@ -17,6 +17,9 @@ function workoutApi(
     "GET /api/auth/me/": () => ({ body: { user: testUser } }),
     "GET /api/workouts/": () => ({ body: [] }),
     "GET /api/workouts/active/": () => ({ body: { workout: null } }),
+    [`GET /api/exercises/${bench.id}/suggestion/`]: () => ({
+      body: { suggestion: null },
+    }),
     [`GET /api/exercises/${bench.id}/last-performance/`]: () => ({
       body: { last: null },
     }),

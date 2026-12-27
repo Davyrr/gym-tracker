@@ -117,9 +117,19 @@ def test_deload_rounds_to_the_exercise_increment():
     assert s.weight_kg == Decimal("125")  # 140 × 0.9 = 126 → 125
 
 
-def test_deload_never_goes_below_zero():
-    s = suggest(session(("2.5", 1)), session(("2.5", 1)))
-    assert s.weight_kg == Decimal("0")
+def test_deload_never_drops_to_zero():
+    # 4 × 0.9 = 3.6, which rounds down to one 2.5 kg step.
+    s = suggest(session(("4", 1)), session(("4", 1)))
+    assert (s.weight_kg, s.kind) == (Decimal("2.5"), Kind.DELOAD)
+
+
+@pytest.mark.parametrize("weight", ["2.5", "1"])
+def test_nothing_lighter_to_drop_to_means_repeat_the_weight(weight):
+    s = suggest(session((weight, 5)), session((weight, 4)))
+    assert (s.weight_kg, s.reps, s.kind) == (Decimal(weight), 8, Kind.REPEAT)
+    assert s.reason == (
+        f"You did 5 reps at {weight} kg last time. Stay at {weight} kg and aim for 8."
+    )
 
 
 # ---- Bodyweight ------------------------------------------------------------

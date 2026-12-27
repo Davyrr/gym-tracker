@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 
-import { useAddSet, useLastPerformance } from "@/api/hooks";
-import type { WorkoutSet } from "@/api/types";
-import { formatDay, formatKg } from "@/lib/format";
+import { useAddSet, useLastPerformance, useSuggestion } from "@/api/hooks";
+import type { Suggestion, WorkoutSet } from "@/api/types";
+import { formatDay, formatKg, plural } from "@/lib/format";
 import { describeSets, validateSet, type SetDraft } from "@/lib/sets";
 
 import { NumberStepper } from "./NumberStepper";
@@ -17,7 +17,13 @@ interface SetEntryProps {
   onLogged?: () => void;
 }
 
-/** Weight/reps/RPE entry for one exercise, with "Same again" and last-time hints. */
+const toDraft = (set: { weight_kg: string; reps: number }): SetDraft => ({
+  weight: formatKg(set.weight_kg),
+  reps: String(set.reps),
+  rpe: "",
+});
+
+/** Weight/reps/RPE entry for one exercise, with a suggestion and last-time hints. */
 export function SetEntry({
   workoutId,
   exerciseId,
@@ -26,22 +32,20 @@ export function SetEntry({
   onLogged,
 }: SetEntryProps) {
   const { data: last } = useLastPerformance(exerciseId, workoutId);
+  const { data: suggestion, isError: noSuggestion } = useSuggestion(
+    exerciseId,
+    workoutId,
+  );
   const addSet = useAddSet(workoutId);
   const lastLogged = sets.at(-1);
 
-  // Until the user types, suggest values: the set they just did, otherwise
-  // their first set from last time, otherwise an empty weight and 8 reps.
+  // Until the user types, start from the set they just did, otherwise from the
+  // suggestion, otherwise from an empty weight and 8 reps. Last time's first set
+  // is only a fallback for when the suggestion can't be loaded: using it while
+  // the suggestion is still on its way would make the numbers jump.
   const [draft, setDraft] = useState<SetDraft | null>(null);
-  const suggestion: SetDraft = lastLogged
-    ? { weight: formatKg(lastLogged.weight_kg), reps: String(lastLogged.reps), rpe: "" }
-    : last?.sets[0]
-      ? {
-          weight: formatKg(last.sets[0].weight_kg),
-          reps: String(last.sets[0].reps),
-          rpe: "",
-        }
-      : { weight: "", reps: "8", rpe: "" };
-  const values = draft ?? suggestion;
+  const start = lastLogged ?? suggestion ?? (noSuggestion ? last?.sets[0] : undefined);
+  const values = draft ?? (start ? toDraft(start) : { weight: "", reps: "8", rpe: "" });
   const update = (field: keyof SetDraft) => (value: string) =>
     setDraft({ ...values, [field]: value });
 
@@ -79,6 +83,18 @@ export function SetEntry({
         <p className="mb-2 text-xs text-slate-500">
           Last time ({formatDay(last.date)}): {describeSets(last.sets)}
         </p>
+      )}
+      {suggestion && (
+        <SuggestionHint
+          suggestion={suggestion}
+          // Once you've started, the target is enough.
+          showReason={!lastLogged}
+          inUse={
+            Number(values.weight) === Number(suggestion.weight_kg) &&
+            Number(values.reps) === suggestion.reps
+          }
+          onUse={() => setDraft({ ...toDraft(suggestion), rpe: values.rpe })}
+        />
       )}
       <div className="grid grid-cols-[1fr_1fr_4.5rem] gap-2">
         <NumberStepper
@@ -139,5 +155,46 @@ export function SetEntry({
         )}
       </div>
     </form>
+  );
+}
+
+interface SuggestionHintProps {
+  suggestion: Suggestion;
+  showReason: boolean;
+  /** Whether the form already holds the suggested numbers. */
+  inUse: boolean;
+  onUse: () => void;
+}
+
+/** "82.5 kg × 8", or "15 reps" for a bodyweight exercise. */
+function describeTarget({ weight_kg, reps }: Suggestion): string {
+  return Number(weight_kg) === 0
+    ? plural(reps, "rep")
+    : `${formatKg(weight_kg)} kg × ${reps}`;
+}
+
+/** "Suggested: 82.5 kg × 8" with the reason, and a button to fill it in. */
+function SuggestionHint({ suggestion, showReason, inUse, onUse }: SuggestionHintProps) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-2">
+      <div>
+        <p className="text-sm font-medium text-emerald-900">
+          Suggested: {describeTarget(suggestion)}
+        </p>
+        {showReason && (
+          <p className="mt-0.5 text-xs text-emerald-800">{suggestion.reason}</p>
+        )}
+      </div>
+      {!inUse && (
+        <button
+          type="button"
+          onClick={onUse}
+          aria-label="Use suggestion"
+          className="shrink-0 rounded-lg border border-emerald-600 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100"
+        >
+          Use
+        </button>
+      )}
+    </div>
   );
 }

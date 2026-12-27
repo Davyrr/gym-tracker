@@ -11,7 +11,7 @@ export function Dashboard() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Hey {user?.username} 👋</h1>
+      <h1 className="text-2xl font-bold">Welcome, {user?.username}</h1>
 
       <WorkoutAction />
 

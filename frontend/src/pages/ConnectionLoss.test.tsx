@@ -14,6 +14,9 @@ describe("losing the connection at the gym", () => {
       ...me,
       "GET /api/workouts/7/": () =>
         online ? { body: makeWorkout({ sets: [makeSet()] }) } : serverError,
+      [`GET /api/exercises/${bench.id}/suggestion/`]: () => ({
+        body: { suggestion: null },
+      }),
       [`GET /api/exercises/${bench.id}/last-performance/`]: () => ({
         body: { last: null },
       }),

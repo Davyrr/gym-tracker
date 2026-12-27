@@ -37,7 +37,7 @@ export function RestTimer({ remaining, onAdjust, onSkip }: RestTimerProps) {
       <div className="mx-auto flex max-w-3xl items-center gap-3">
         <div className="flex-1">
           <p className={`text-xs ${done ? "text-emerald-100" : "text-slate-500"}`}>
-            {done ? "Rest over, next set!" : "Rest"}
+            {done ? "Rest over" : "Rest"}
           </p>
           <p className="text-2xl font-bold tabular-nums">{formatClock(remaining)}</p>
         </div>

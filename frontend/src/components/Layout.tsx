@@ -21,9 +21,10 @@ export function Layout() {
           <Link
             to="/"
             aria-label="Gym Tracker home"
-            className="shrink-0 text-lg font-bold text-emerald-600"
+            className="flex shrink-0 items-center gap-2 text-lg font-bold text-emerald-600"
           >
-            🏋️<span className="hidden sm:inline"> Gym Tracker</span>
+            <Logo />
+            <span className="hidden sm:inline">Gym Tracker</span>
           </Link>
           <div className="flex items-center gap-3 text-sm sm:gap-4">
             {user ? (
@@ -67,5 +68,21 @@ export function Layout() {
         <Outlet />
       </main>
     </>
+  );
+}
+
+/** The barbell from the favicon. */
+function Logo() {
+  return (
+    <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
+      <rect width="32" height="32" rx="7" className="fill-emerald-600" />
+      <g fill="#fff">
+        <rect x="5" y="11" width="4" height="10" rx="1.5" />
+        <rect x="23" y="11" width="4" height="10" rx="1.5" />
+        <rect x="9" y="14.5" width="14" height="3" rx="1.5" />
+        <rect x="2.5" y="13.5" width="2.5" height="5" rx="1" />
+        <rect x="27" y="13.5" width="2.5" height="5" rx="1" />
+      </g>
+    </svg>
   );
 }

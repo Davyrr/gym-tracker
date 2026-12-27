@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { WorkoutSet } from "@/api/types";
+import type { Suggestion, WorkoutSet } from "@/api/types";
 import { bench, makeSet, makeWorkout } from "@/test/fixtures";
 import { mockApi, renderApp, testUser } from "@/test/utils";
 
@@ -12,6 +12,27 @@ const lists = {
 };
 const noHistory = {
   [`GET /api/exercises/${bench.id}/last-performance/`]: () => ({ body: { last: null } }),
+  [`GET /api/exercises/${bench.id}/suggestion/`]: () => ({ body: { suggestion: null } }),
+};
+const lastTime = {
+  workout_id: 3,
+  date: "2026-12-18",
+  sets: [12, 12, 12].map((reps) => ({ weight_kg: "80.00", reps, rpe: null })),
+};
+const addWeight: Suggestion = {
+  weight_kg: "82.50",
+  reps: 8,
+  kind: "increase",
+  reason: "You hit 12+ reps on every set at 80 kg last time, so go up to 82.5 kg.",
+};
+const history = {
+  "GET /api/exercises/": () => ({ body: [bench] }),
+  [`GET /api/exercises/${bench.id}/last-performance/`]: () => ({
+    body: { last: lastTime },
+  }),
+  [`GET /api/exercises/${bench.id}/suggestion/`]: () => ({
+    body: { suggestion: addWeight },
+  }),
 };
 
 /** A fake API for one workout that stores sets like the real one. */
@@ -41,6 +62,11 @@ function workoutApi(
 }
 
 const benchCard = () => screen.findByRole("region", { name: "Bench Press" });
+async function pickBench(user: ReturnType<typeof renderApp>["user"]) {
+  await user.click(await screen.findByRole("button", { name: "+ Add exercise" }));
+  await user.click(await screen.findByRole("button", { name: /bench press/i }));
+  return benchCard();
+}
 const loggedSets = (card: HTMLElement) =>
   within(card)
     .queryAllByRole("listitem")
@@ -80,8 +106,10 @@ describe("logging sets", () => {
     expect(within(card).getByLabelText("Reps")).toHaveValue("6");
   });
 
-  it("shows last time's sets and starts from them", async () => {
+  it("shows last time's sets, and starts from them if there's no suggestion", async () => {
     workoutApi([], {
+      ...history,
+      [`GET /api/exercises/${bench.id}/suggestion/`]: () => ({ status: 500 }),
       [`GET /api/exercises/${bench.id}/last-performance/`]: (url) => {
         expect(url.searchParams.get("exclude_workout")).toBe("7");
         return {
@@ -94,17 +122,16 @@ describe("logging sets", () => {
           },
         };
       },
-      "GET /api/exercises/": () => ({ body: [bench] }),
     });
     const { user } = renderApp("/workouts/7");
-    await user.click(await screen.findByRole("button", { name: "+ Add exercise" }));
-    await user.click(await screen.findByRole("button", { name: /bench press/i }));
-    const card = await benchCard();
+    const card = await pickBench(user);
 
     expect(
       await within(card).findByText(/Last time \(Fri 18 Dec\): 80 kg × 8, 8, 7/),
     ).toBeInTheDocument();
-    expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("80");
+    await waitFor(() =>
+      expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("80"),
+    );
     expect(within(card).getByLabelText("Reps")).toHaveValue("8");
   });
 
@@ -173,6 +200,113 @@ describe("logging sets", () => {
       "Couldn't save that set",
     );
     expect(loggedSets(card)).toHaveLength(1);
+  });
+});
+
+describe("weight suggestions", () => {
+  it("starts from the suggestion and says why", async () => {
+    const fetchMock = workoutApi([], {
+      ...history,
+      [`GET /api/exercises/${bench.id}/suggestion/`]: (url) => {
+        expect(url.searchParams.get("exclude_workout")).toBe("7");
+        return { body: { suggestion: addWeight } };
+      },
+    });
+    const { user } = renderApp("/workouts/7");
+    const card = await pickBench(user);
+
+    expect(await within(card).findByText("Suggested: 82.5 kg × 8")).toBeInTheDocument();
+    expect(within(card).getByText(addWeight.reason)).toBeInTheDocument();
+    expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("82.5");
+    expect(within(card).getByLabelText("Reps")).toHaveValue("8");
+
+    await user.click(within(card).getByRole("button", { name: "Log set" }));
+
+    await waitFor(() => expect(loggedSets(card)).toHaveLength(1));
+    expect(postedBodies(fetchMock)).toEqual([
+      { exercise: bench.id, weight_kg: "82.5", reps: 8, rpe: null },
+    ]);
+  });
+
+  it("goes back to the suggestion after a warm-up set", async () => {
+    workoutApi([makeSet({ weight_kg: "40.00", reps: 12 })], history);
+    const { user } = renderApp("/workouts/7");
+    const card = await benchCard();
+
+    const use = await within(card).findByRole("button", { name: "Use suggestion" });
+    expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("40");
+    expect(within(card).queryByText(addWeight.reason)).not.toBeInTheDocument();
+    await user.click(use);
+
+    expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("82.5");
+    expect(within(card).getByLabelText("Reps")).toHaveValue("8");
+    expect(
+      within(card).queryByRole("button", { name: "Use suggestion" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("doesn't fill in last time's weight while the suggestion is loading", async () => {
+    let answer: () => void = () => undefined;
+    workoutApi([], {
+      ...history,
+      [`GET /api/exercises/${bench.id}/suggestion/`]: async () => {
+        await new Promise<void>((resolve) => (answer = resolve));
+        return { body: { suggestion: addWeight } };
+      },
+    });
+    const { user } = renderApp("/workouts/7");
+    const card = await pickBench(user);
+
+    await within(card).findByText(/Last time/);
+    expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("");
+    answer();
+
+    await waitFor(() =>
+      expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("82.5"),
+    );
+  });
+
+  it("keeps what you typed when the suggestion arrives", async () => {
+    let answer: () => void = () => undefined;
+    workoutApi([], {
+      ...history,
+      [`GET /api/exercises/${bench.id}/suggestion/`]: async () => {
+        await new Promise<void>((resolve) => (answer = resolve));
+        return { body: { suggestion: addWeight } };
+      },
+    });
+    const { user } = renderApp("/workouts/7");
+    const card = await pickBench(user);
+
+    await user.type(within(card).getByLabelText("Weight (kg)"), "60");
+    answer();
+
+    await within(card).findByText("Suggested: 82.5 kg × 8");
+    expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("60");
+  });
+
+  it("only talks about reps for a bodyweight exercise", async () => {
+    workoutApi([], {
+      ...history,
+      [`GET /api/exercises/${bench.id}/suggestion/`]: () => ({
+        body: { suggestion: { ...addWeight, weight_kg: "0.00", reps: 15 } },
+      }),
+    });
+    const { user } = renderApp("/workouts/7");
+    const card = await pickBench(user);
+
+    expect(await within(card).findByText("Suggested: 15 reps")).toBeInTheDocument();
+    expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("0");
+  });
+
+  it("shows nothing for an exercise you haven't done before", async () => {
+    workoutApi([makeSet()]);
+    renderApp("/workouts/7");
+    const card = await benchCard();
+    await waitFor(() =>
+      expect(within(card).getByLabelText("Weight (kg)")).toHaveValue("80"),
+    );
+    expect(within(card).queryByText(/Suggested/)).not.toBeInTheDocument();
   });
 });
 

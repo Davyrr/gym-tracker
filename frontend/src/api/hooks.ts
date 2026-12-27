@@ -8,6 +8,7 @@ import type {
   NewExercise,
   LastPerformance,
   NewWorkoutSet,
+  Suggestion,
   User,
   WorkoutDetail,
   WorkoutSet,
@@ -23,6 +24,8 @@ export const queryKeys = {
   workout: (id: number) => ["workouts", id] as const,
   lastPerformance: (exerciseId: number, excludeWorkoutId: number) =>
     ["last-performance", exerciseId, excludeWorkoutId] as const,
+  suggestion: (exerciseId: number, excludeWorkoutId: number) =>
+    ["suggestion", exerciseId, excludeWorkoutId] as const,
 };
 
 // ---- Auth ---------------------------------------------------------------
@@ -176,11 +179,25 @@ export function useLastPerformance(exerciseId: number, excludeWorkoutId: number)
   });
 }
 
-/** After a past set changes, "last time" hints need to be looked up again. */
+/** The weight and reps to aim for, or null if you haven't done this exercise before. */
+export function useSuggestion(exerciseId: number, excludeWorkoutId: number) {
+  return useQuery({
+    queryKey: queryKeys.suggestion(exerciseId, excludeWorkoutId),
+    queryFn: () =>
+      api.get<{ suggestion: Suggestion | null }>(
+        `/exercises/${exerciseId}/suggestion/?exclude_workout=${excludeWorkoutId}`,
+      ),
+    select: (data) => data.suggestion,
+    staleTime: Infinity, // like last-performance: based on past workouts only
+  });
+}
+
+/** After a past set changes, "last time" hints and suggestions need to be looked up again. */
 function refreshAfterSetChange(queryClient: ReturnType<typeof useQueryClient>) {
   return Promise.all([
     refreshWorkoutLists(queryClient),
     queryClient.invalidateQueries({ queryKey: ["last-performance"] }),
+    queryClient.invalidateQueries({ queryKey: ["suggestion"] }),
   ]);
 }
 

@@ -86,6 +86,14 @@ export interface LastPerformance {
   last: { workout_id: number; date: string; sets: PreviousSet[] } | null;
 }
 
+/** What to lift next, worked out from your recent workouts. */
+export interface Suggestion {
+  weight_kg: string; // decimal as string
+  reps: number;
+  kind: "increase" | "more_reps" | "repeat" | "deload";
+  reason: string;
+}
+
 /** Rep range and weight jump used for suggestions on one exercise. */
 export interface ExerciseSettings {
   rep_min: number;
