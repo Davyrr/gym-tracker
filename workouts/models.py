@@ -7,6 +7,8 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
 
+from .records import estimate_1rm
+
 
 class MuscleGroup(models.TextChoices):
     CHEST = "chest", "Chest"
@@ -166,11 +168,7 @@ class WorkoutSet(models.Model):
 
     @property
     def estimated_1rm(self) -> Decimal:
-        """Estimated one-rep max using the Epley formula: w × (1 + reps / 30)."""
-        if self.reps == 1:
-            return self.weight_kg
-        e1rm = self.weight_kg * (1 + Decimal(self.reps) / 30)
-        return e1rm.quantize(Decimal("0.1"))
+        return estimate_1rm(self.weight_kg, self.reps)
 
 
 class Routine(models.Model):
