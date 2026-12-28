@@ -43,6 +43,7 @@ describe("starting a workout", () => {
         status: 409,
         body: { detail: "You already have a workout in progress.", active_workout_id: 3 },
       }),
+      "GET /api/workouts/3/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/3/": () => ({ body: makeWorkout({ id: 3 }) }),
     });
     const { user } = renderApp("/dashboard");
@@ -60,6 +61,7 @@ describe("starting a workout", () => {
       ...me,
       "GET /api/workouts/": () => ({ body: [] }),
       "GET /api/workouts/active/": () => ({ body: { workout: active } }),
+      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/7/": () => ({ body: active }),
     });
     const { user } = renderApp("/dashboard");
@@ -81,6 +83,7 @@ describe("workout screen", () => {
   it("shows logged sets grouped by exercise", async () => {
     mockApi({
       ...me,
+      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/7/": () => ({
         body: makeWorkout({
           sets: [
@@ -101,6 +104,7 @@ describe("workout screen", () => {
     mockApi({
       ...me,
       ...library,
+      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/7/": () => ({ body: makeWorkout() }),
     });
     const { user } = renderApp("/workouts/7");
@@ -125,6 +129,7 @@ describe("workout screen", () => {
     mockApi({
       ...me,
       ...library,
+      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/7/": () => ({ body: makeWorkout() }),
     });
     const { user } = renderApp("/workouts/7");
@@ -139,6 +144,7 @@ describe("workout screen", () => {
   it("does not offer to add exercises to a finished workout", async () => {
     mockApi({
       ...me,
+      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/7/": () => ({
         body: makeWorkout({
           is_active: false,
@@ -158,6 +164,7 @@ describe("workout screen", () => {
   it("shows a message for a workout that doesn't exist", async () => {
     mockApi({
       ...me,
+      "GET /api/workouts/999/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/999/": () => ({ status: 404, body: { detail: "Not found." } }),
     });
     renderApp("/workouts/999");

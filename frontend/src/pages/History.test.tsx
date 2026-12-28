@@ -25,6 +25,7 @@ function historyApi(workouts: WorkoutSummary[]) {
     "GET /api/auth/me/": () => ({ body: { user: testUser } }),
     "GET /api/workouts/": () => ({ body: workouts }),
     "GET /api/workouts/active/": () => ({ body: { workout: null } }),
+    "GET /api/workouts/1/records/": () => ({ body: { records: [] } }),
     "GET /api/workouts/1/": () => ({
       body: makeWorkout({ id: 1, is_active: false, finished_at: "2026-12-21T17:55:00Z" }),
     }),

@@ -1,4 +1,4 @@
-import type { Exercise, WorkoutDetail, WorkoutSet } from "@/api/types";
+import type { Exercise, NewRecord, WorkoutDetail, WorkoutSet } from "@/api/types";
 
 export const bench: Exercise = {
   id: 10,
@@ -44,6 +44,20 @@ export function makeSet(overrides: Partial<WorkoutSet> = {}): WorkoutSet {
     reps: 8,
     rpe: null,
     estimated_1rm: "101.3",
+    ...overrides,
+  };
+}
+
+export function makeRecord(overrides: Partial<NewRecord> = {}): NewRecord {
+  return {
+    kind: "weight",
+    value: "82.50",
+    previous: "80.00",
+    set_id: 100,
+    weight_kg: "82.50",
+    reps: 8,
+    exercise: bench.id,
+    exercise_name: bench.name,
     ...overrides,
   };
 }

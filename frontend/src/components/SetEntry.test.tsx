@@ -45,6 +45,7 @@ function workoutApi(
     ...me,
     ...lists,
     ...noHistory,
+    "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
     "GET /api/workouts/7/": () => ({ body: makeWorkout({ sets }) }),
     "POST /api/workouts/7/sets/": (_url, init) => {
       const body = JSON.parse(String(init.body)) as Partial<WorkoutSet>;

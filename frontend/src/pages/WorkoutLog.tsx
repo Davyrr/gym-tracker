@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { ApiError } from "@/api/client";
-import { useWorkout } from "@/api/hooks";
-import type { Exercise, WorkoutDetail } from "@/api/types";
+import { useWorkout, useWorkoutRecords } from "@/api/hooks";
+import type { Exercise, NewRecord, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { FinishWorkout } from "@/components/FinishWorkout";
+import { NewRecords } from "@/components/NewRecords";
 import { RestTimer } from "@/components/RestTimer";
 import { SetEntry } from "@/components/SetEntry";
 import { SetRow } from "@/components/SetRow";
@@ -47,6 +48,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
   const [pending, setPending] = useState<{ id: number; name: string }[]>([]);
   const [picking, setPicking] = useState(false);
   const blocks = buildExerciseBlocks(workout.sets, pending);
+  const records = useWorkoutRecords(workout.id);
   const rest = useRestTimer(workout.id);
 
   const handlePick = (exercise: Exercise) => {
@@ -85,6 +87,13 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
         )}
       </header>
 
+      {!workout.is_active && records.data && <NewRecords records={records.data} />}
+      {!workout.is_active && records.isError && !records.data && (
+        <p className="mt-4 text-sm text-slate-500">
+          Couldn't load the records from this workout.
+        </p>
+      )}
+
       {blocks.length === 0 ? (
         <p className="mt-8 text-center text-slate-500">
           Add your first exercise to start logging.
@@ -95,6 +104,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
             <ExerciseCard
               key={block.exerciseId}
               block={block}
+              records={records.data ?? []}
               workoutId={workout.id}
               canLog={workout.is_active}
               onLogged={rest.start}
@@ -135,12 +145,19 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
 
 interface ExerciseCardProps {
   block: ExerciseBlock;
+  records: NewRecord[]; // from the whole workout
   workoutId: number;
   canLog: boolean;
   onLogged: () => void;
 }
 
-function ExerciseCard({ block, workoutId, canLog, onLogged }: ExerciseCardProps) {
+function ExerciseCard({
+  block,
+  records,
+  workoutId,
+  canLog,
+  onLogged,
+}: ExerciseCardProps) {
   return (
     <section className="card p-4" aria-label={block.name}>
       <h2 className="font-semibold">{block.name}</h2>
@@ -149,7 +166,13 @@ function ExerciseCard({ block, workoutId, canLog, onLogged }: ExerciseCardProps)
       ) : (
         <ol className="mt-2 text-sm">
           {block.sets.map((set, index) => (
-            <SetRow key={set.id} set={set} number={index + 1} workoutId={workoutId} />
+            <SetRow
+              key={set.id}
+              set={set}
+              number={index + 1}
+              workoutId={workoutId}
+              records={records.filter((r) => r.set_id === set.id).map((r) => r.kind)}
+            />
           ))}
         </ol>
       )}

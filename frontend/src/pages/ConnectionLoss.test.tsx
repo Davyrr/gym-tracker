@@ -12,6 +12,7 @@ describe("losing the connection at the gym", () => {
     let online = true;
     mockApi({
       ...me,
+      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/7/": () =>
         online ? { body: makeWorkout({ sets: [makeSet()] }) } : serverError,
       [`GET /api/exercises/${bench.id}/suggestion/`]: () => ({
@@ -37,6 +38,7 @@ describe("losing the connection at the gym", () => {
   it("says so when the exercise picker can't load", async () => {
     mockApi({
       ...me,
+      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
       "GET /api/workouts/7/": () => ({ body: makeWorkout() }),
       "GET /api/exercises/": () => serverError,
     });

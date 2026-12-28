@@ -94,6 +94,20 @@ export interface Suggestion {
   reason: string;
 }
 
+export type RecordKind = "weight" | "estimated_1rm" | "reps";
+
+/** A personal record broken in a workout, with the set that did it. */
+export interface NewRecord {
+  kind: RecordKind;
+  value: string; // kg, or a number of reps
+  previous: string; // the old best
+  set_id: number;
+  weight_kg: string; // decimal as string
+  reps: number;
+  exercise: number;
+  exercise_name: string;
+}
+
 /** Rep range and weight jump used for suggestions on one exercise. */
 export interface ExerciseSettings {
   rep_min: number;

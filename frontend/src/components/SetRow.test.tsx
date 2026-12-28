@@ -28,6 +28,7 @@ function workoutApi(options: { finished?: boolean; failDelete?: boolean } = {}) 
     [`GET /api/exercises/${bench.id}/last-performance/`]: () => ({
       body: { last: null },
     }),
+    "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
     "GET /api/workouts/7/": () => ({ body: workout() }),
     "PATCH /api/sets/2/": (_url, init) => {
       const changes = JSON.parse(String(init.body)) as Partial<WorkoutSet>;

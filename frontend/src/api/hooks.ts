@@ -7,6 +7,7 @@ import type {
   MeResponse,
   NewExercise,
   LastPerformance,
+  NewRecord,
   NewWorkoutSet,
   Suggestion,
   User,
@@ -22,6 +23,7 @@ export const queryKeys = {
   workouts: ["workouts"] as const,
   activeWorkout: ["workouts", "active"] as const,
   workout: (id: number) => ["workouts", id] as const,
+  workoutRecords: (id: number) => ["workout-records", id] as const,
   lastPerformance: (exerciseId: number, excludeWorkoutId: number) =>
     ["last-performance", exerciseId, excludeWorkoutId] as const,
   suggestion: (exerciseId: number, excludeWorkoutId: number) =>
@@ -128,6 +130,16 @@ export function useWorkout(id: number) {
   });
 }
 
+/** The personal records broken in a workout, each with the old best. */
+export function useWorkoutRecords(id: number) {
+  return useQuery({
+    queryKey: queryKeys.workoutRecords(id),
+    queryFn: () => api.get<{ records: NewRecord[] }>(`/workouts/${id}/records/`),
+    select: (data) => data.records,
+    staleTime: 30_000,
+  });
+}
+
 /**
  * Starts a workout and resolves to its id. If one is already in progress,
  * the API answers 409 with its id, and we resolve to that one instead.
@@ -192,12 +204,18 @@ export function useSuggestion(exerciseId: number, excludeWorkoutId: number) {
   });
 }
 
-/** After a past set changes, "last time" hints and suggestions need to be looked up again. */
+/** Any changed set can add or remove records, also in the workouts after it. */
+function refreshRecords(queryClient: ReturnType<typeof useQueryClient>) {
+  return queryClient.invalidateQueries({ queryKey: ["workout-records"] });
+}
+
+/** After a past set changes, hints, suggestions and records need to be looked up again. */
 function refreshAfterSetChange(queryClient: ReturnType<typeof useQueryClient>) {
   return Promise.all([
     refreshWorkoutLists(queryClient),
     queryClient.invalidateQueries({ queryKey: ["last-performance"] }),
     queryClient.invalidateQueries({ queryKey: ["suggestion"] }),
+    refreshRecords(queryClient),
   ]);
 }
 
@@ -275,7 +293,11 @@ export function useAddSet(workoutId: number) {
       );
     },
 
-    onSettled: () => refreshWorkoutLists(queryClient),
+    onSettled: () => {
+      // Not awaited: the next set in the queue shouldn't have to wait for this.
+      void refreshRecords(queryClient);
+      return refreshWorkoutLists(queryClient);
+    },
   });
 }
 

@@ -1,18 +1,24 @@
 import { useState, type FormEvent } from "react";
 
 import { useDeleteSet, useUpdateSet } from "@/api/hooks";
-import type { WorkoutSet } from "@/api/types";
+import type { RecordKind, WorkoutSet } from "@/api/types";
 import { formatKg } from "@/lib/format";
+import { recordLabels } from "@/lib/records";
 import { validateSet, type SetDraft } from "@/lib/sets";
 
-interface SetRowProps {
+interface SetProps {
   set: WorkoutSet;
   number: number;
   workoutId: number;
 }
 
+interface SetRowProps extends SetProps {
+  /** The personal records this set broke, if any. */
+  records?: RecordKind[];
+}
+
 /** One logged set. Tap it to fix a typo or delete it. */
-export function SetRow({ set, number, workoutId }: SetRowProps) {
+export function SetRow({ set, number, workoutId, records = [] }: SetRowProps) {
   const [editing, setEditing] = useState(false);
   const saving = set.id < 0; // still on its way to the server
 
@@ -35,15 +41,16 @@ export function SetRow({ set, number, workoutId }: SetRowProps) {
   }
   if (!editing) {
     return (
-      <li>
+      <li className="flex items-center gap-2">
         <button
           type="button"
           aria-label={`Edit set ${number}`}
           onClick={() => setEditing(true)}
-          className="flex w-full gap-3 rounded py-1 text-left hover:bg-slate-50"
+          className="flex flex-1 gap-3 rounded py-1 text-left hover:bg-slate-50"
         >
           {summary}
         </button>
+        {records.length > 0 && <RecordBadge kinds={records} />}
       </li>
     );
   }
@@ -59,7 +66,19 @@ export function SetRow({ set, number, workoutId }: SetRowProps) {
   );
 }
 
-interface SetEditorProps extends SetRowProps {
+function RecordBadge({ kinds }: { kinds: RecordKind[] }) {
+  const details = kinds.map((kind) => recordLabels[kind]).join(", ");
+  return (
+    <span
+      title={`Personal record: ${details}`}
+      className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800"
+    >
+      PR
+    </span>
+  );
+}
+
+interface SetEditorProps extends SetProps {
   onDone: () => void;
 }
 

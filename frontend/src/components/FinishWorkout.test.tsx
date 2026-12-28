@@ -23,6 +23,7 @@ function workoutApi(
     [`GET /api/exercises/${bench.id}/last-performance/`]: () => ({
       body: { last: null },
     }),
+    "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
     "GET /api/workouts/7/": () => ({ body: workout }),
     "PATCH /api/workouts/7/": (_url, init) => {
       workout = {
