@@ -64,7 +64,7 @@ describe("finishing a workout", () => {
 
     expect(await screen.findByRole("heading", { name: "Workout" })).toBeInTheDocument();
     expect(screen.getByLabelText("Workout summary")).toHaveTextContent(
-      "55 min · 2 sets · 1,280 kg",
+      /^55 min · 2 sets$/,
     );
     expect(screen.getByText("Felt strong")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Log set" })).not.toBeInTheDocument();

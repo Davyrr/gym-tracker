@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 
 import { useActiveWorkout, useMe, useStartWorkout, useWorkouts } from "@/api/hooks";
 import { Spinner } from "@/components/Spinner";
-import { formatDay, formatTime, formatTotalKg, plural } from "@/lib/format";
+import { formatDay, formatTime, plural } from "@/lib/format";
 
 export function Dashboard() {
   const { data: user } = useMe();
@@ -40,8 +40,7 @@ export function Dashboard() {
                   >
                     <span>{formatDay(workout.date)}</span>
                     <span className="text-slate-500">
-                      {plural(workout.set_count, "set")} ·{" "}
-                      {formatTotalKg(workout.total_volume)}
+                      {plural(workout.set_count, "set")}
                     </span>
                   </Link>
                 </li>

@@ -13,13 +13,7 @@ import { SetRow } from "@/components/SetRow";
 import { Spinner } from "@/components/Spinner";
 import { useRestTimer } from "@/hooks/useRestTimer";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
-import {
-  formatDay,
-  formatDuration,
-  formatTime,
-  formatVolume,
-  plural,
-} from "@/lib/format";
+import { formatDay, formatDuration, formatTime, plural } from "@/lib/format";
 
 export function WorkoutLog() {
   const id = Number(useParams().id);
@@ -77,7 +71,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
           <p className="mt-2 text-sm text-slate-600" aria-label="Workout summary">
             {workout.duration_seconds !== null &&
               `${formatDuration(workout.duration_seconds)} · `}
-            {plural(workout.sets.length, "set")} · {formatVolume(workout.sets)}
+            {plural(workout.sets.length, "set")}
           </p>
         )}
         {!workout.is_active && workout.notes && (

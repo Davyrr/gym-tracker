@@ -45,10 +45,11 @@ describe("history page", () => {
     const items = within(screen.getByRole("list")).getAllByRole("link");
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent("Mon 21 Dec");
-    expect(items[0]).toHaveTextContent("55 min · 12 sets · 4,820 kg");
+    expect(items[0]).toHaveTextContent("55 min · 12 sets");
+    expect(items[0]).not.toHaveTextContent("kg");
     expect(items[0]).toHaveTextContent("Bench Press, Back Squat");
     expect(items[0]).toHaveTextContent("Felt strong");
-    expect(items[1]).toHaveTextContent("1 h 15 min · 1 set ·");
+    expect(items[1]).toHaveTextContent("1 h 15 min · 1 set");
   });
 
   it("opens a workout when you tap it", async () => {

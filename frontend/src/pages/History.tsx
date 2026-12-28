@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useWorkouts } from "@/api/hooks";
 import type { WorkoutSummary } from "@/api/types";
 import { Spinner } from "@/components/Spinner";
-import { formatDay, formatDuration, formatTotalKg, plural } from "@/lib/format";
+import { formatDay, formatDuration, plural } from "@/lib/format";
 
 export function History() {
   const { data: workouts, isPending } = useWorkouts();
@@ -42,7 +42,6 @@ function WorkoutItem({ workout }: { workout: WorkoutSummary }) {
   const details = [
     workout.duration_seconds !== null ? formatDuration(workout.duration_seconds) : null,
     plural(workout.set_count, "set"),
-    formatTotalKg(workout.total_volume),
   ].filter(Boolean);
 
   return (

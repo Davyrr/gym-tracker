@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDuration, formatKg, formatVolume, plural } from "./format";
+import { formatDuration, formatKg, plural } from "./format";
 
 describe("format helpers", () => {
   it.each([
@@ -18,16 +18,6 @@ describe("format helpers", () => {
     [75 * 60, "1 h 15 min"],
   ])("formatDuration(%i) = %s", (seconds, text) => {
     expect(formatDuration(seconds)).toBe(text);
-  });
-
-  it("adds up weight × reps", () => {
-    expect(
-      formatVolume([
-        { weight_kg: "100.00", reps: 5 },
-        { weight_kg: "82.50", reps: 8 },
-        { weight_kg: "0.00", reps: 12 },
-      ]),
-    ).toBe("1,160 kg");
   });
 });
 
