@@ -26,14 +26,14 @@ export function ExercisePicker({ onPick, onClose }: ExercisePickerProps) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-20 flex items-end bg-slate-900/40 sm:items-center sm:justify-center">
+    <div className="fixed inset-0 z-20 flex items-end bg-black/70 sm:items-center sm:justify-center">
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Choose an exercise"
-        className="flex max-h-[85vh] w-full flex-col rounded-t-2xl bg-white sm:max-w-md sm:rounded-2xl"
+        className="bg-surface flex max-h-[85vh] w-full flex-col rounded-t-2xl sm:max-w-md sm:rounded-2xl"
       >
-        <div className="flex items-center gap-2 border-b border-slate-200 p-3">
+        <div className="border-line flex items-center gap-2 border-b p-3">
           <input
             type="search"
             aria-label="Search exercises"
@@ -43,7 +43,7 @@ export function ExercisePicker({ onPick, onClose }: ExercisePickerProps) {
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
           />
-          <button type="button" onClick={onClose} className="px-2 text-sm text-slate-500">
+          <button type="button" onClick={onClose} className="text-muted px-2 text-sm">
             Cancel
           </button>
         </div>
@@ -51,22 +51,22 @@ export function ExercisePicker({ onPick, onClose }: ExercisePickerProps) {
           {isPending ? (
             <Spinner />
           ) : !exercises ? (
-            <p role="alert" className="p-6 text-center text-sm text-red-600">
+            <p role="alert" className="text-danger p-6 text-center text-sm">
               Couldn't load exercises. Check your connection and try again.
             </p>
           ) : exercises.length === 0 ? (
-            <p className="p-6 text-center text-sm text-slate-500">No exercises found.</p>
+            <p className="text-muted p-6 text-center text-sm">No exercises found.</p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-line divide-y">
               {exercises.map((exercise) => (
                 <li key={exercise.id}>
                   <button
                     type="button"
                     onClick={() => onPick(exercise)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50"
+                    className="hover:bg-raised flex w-full items-center justify-between px-4 py-3 text-left"
                   >
                     <span className="font-medium">{exercise.name}</span>
-                    <span className="text-sm text-slate-500">
+                    <span className="text-muted text-sm">
                       {exercise.muscle_group_label}
                     </span>
                   </button>

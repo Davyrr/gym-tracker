@@ -25,10 +25,10 @@ export function WorkoutLog() {
   if (!workout || notFound) {
     return (
       <div className="py-12 text-center">
-        <p className="text-slate-600">
+        <p className="text-muted">
           {notFound ? "Workout not found." : "Couldn't load this workout."}
         </p>
-        <Link to="/dashboard" className="mt-4 inline-block text-emerald-600 underline">
+        <Link to="/dashboard" className="text-accent mt-4 inline-block underline">
           Back to dashboard
         </Link>
       </div>
@@ -57,25 +57,23 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
   return (
     <>
       <header>
-        <div className="flex items-baseline justify-between">
-          <h1 className="text-2xl font-bold">
-            {workout.is_active ? "Workout in progress" : "Workout"}
-          </h1>
-          <p className="text-sm text-slate-500">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h1>{workout.is_active ? "Workout in progress" : "Workout"}</h1>
+          <p className="text-muted text-sm">
             {workout.is_active
               ? `Started ${formatTime(workout.started_at)}`
               : formatDay(workout.date)}
           </p>
         </div>
         {!workout.is_active && (
-          <p className="mt-2 text-sm text-slate-600" aria-label="Workout summary">
+          <p className="text-muted mt-2 text-sm" aria-label="Workout summary">
             {workout.duration_seconds !== null &&
               `${formatDuration(workout.duration_seconds)} · `}
             {plural(workout.sets.length, "set")}
           </p>
         )}
         {!workout.is_active && workout.notes && (
-          <p className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700 italic">
+          <p className="bg-raised text-ink mt-2 rounded-lg px-3 py-2 text-sm italic">
             {workout.notes}
           </p>
         )}
@@ -83,13 +81,13 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
 
       {!workout.is_active && records.data && <NewRecords records={records.data} />}
       {!workout.is_active && records.isError && !records.data && (
-        <p className="mt-4 text-sm text-slate-500">
+        <p className="text-muted mt-4 text-sm">
           Couldn't load the records from this workout.
         </p>
       )}
 
       {blocks.length === 0 ? (
-        <p className="mt-8 text-center text-slate-500">
+        <p className="text-muted mt-8 text-center">
           Add your first exercise to start logging.
         </p>
       ) : (
@@ -154,9 +152,9 @@ function ExerciseCard({
 }: ExerciseCardProps) {
   return (
     <section className="card p-4" aria-label={block.name}>
-      <h2 className="font-semibold">{block.name}</h2>
+      <h2>{block.name}</h2>
       {block.sets.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-500">No sets yet.</p>
+        <p className="text-muted mt-2 text-sm">No sets yet.</p>
       ) : (
         <ol className="mt-2 text-sm">
           {block.sets.map((set, index) => (

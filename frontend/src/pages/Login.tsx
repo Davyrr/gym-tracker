@@ -20,9 +20,9 @@ export function Login() {
 
   return (
     <div className="card mx-auto max-w-sm p-6">
-      <h1 className="text-xl font-bold">Log in</h1>
+      <h1 className="text-3xl">Log in</h1>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="text-danger mt-3 text-sm">
           {error}
         </p>
       )}
@@ -58,9 +58,9 @@ export function Login() {
           {login.isPending ? "Logging in…" : "Log in"}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="text-muted mt-4 text-center text-sm">
         No account?{" "}
-        <Link to="/signup" className="text-emerald-600 underline">
+        <Link to="/signup" className="text-accent underline">
           Sign up
         </Link>
       </p>

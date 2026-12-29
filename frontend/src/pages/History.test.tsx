@@ -74,6 +74,9 @@ describe("history page", () => {
 
     await user.click(await screen.findByRole("link", { name: "See all 7 workouts" }));
     expect(await screen.findByRole("heading", { name: "History" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "History" })).toHaveClass("text-emerald-600");
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 });

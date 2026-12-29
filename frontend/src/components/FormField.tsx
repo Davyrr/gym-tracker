@@ -31,7 +31,7 @@ export function FormField({ label, errors, children }: FormFieldProps) {
       {invalid && (
         <div id={errorsId}>
           {errors.map((error) => (
-            <p key={error} className="mt-1 text-sm text-red-600">
+            <p key={error} className="text-danger mt-1 text-sm">
               {error}
             </p>
           ))}

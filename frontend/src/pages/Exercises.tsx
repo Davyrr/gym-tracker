@@ -28,7 +28,7 @@ export function Exercises() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Exercises</h1>
+      <h1>Exercises</h1>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input
@@ -58,35 +58,35 @@ export function Exercises() {
         {isPending ? (
           <Spinner />
         ) : !exercises ? (
-          <p className="text-sm text-red-600">Couldn't load exercises.</p>
+          <p className="text-danger text-sm">Couldn't load exercises.</p>
         ) : (
           <>
-            <p className="mb-2 text-sm text-slate-500">
+            <p className="text-muted mb-2 text-sm">
               {plural(exercises.length, "exercise")}
             </p>
-            <ul className="card divide-y divide-slate-100">
+            <ul className="card divide-line divide-y">
               {exercises.map((exercise) => (
                 <li key={exercise.id}>
                   <Link
                     to={`/exercises/${exercise.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50"
+                    className="hover:bg-raised flex items-center justify-between gap-3 px-4 py-3"
                   >
                     <span className="font-medium">
                       {exercise.name}
                       {exercise.is_custom && (
-                        <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-700">
+                        <span className="bg-accent-soft text-accent ml-2 rounded px-1.5 py-0.5 text-xs">
                           custom
                         </span>
                       )}
                     </span>
-                    <span className="text-sm text-slate-500">
+                    <span className="text-muted text-sm">
                       {exercise.muscle_group_label} · {exercise.equipment_label}
                     </span>
                   </Link>
                 </li>
               ))}
               {exercises.length === 0 && (
-                <li className="px-4 py-6 text-center text-sm text-slate-500">
+                <li className="text-muted px-4 py-6 text-center text-sm">
                   No exercises match your search.
                 </li>
               )}
@@ -139,17 +139,17 @@ function AddExerciseForm({ muscleGroups, equipment }: AddExerciseFormProps) {
 
   return (
     <section className="card mt-10 p-6">
-      <h2 className="font-semibold">Add a custom exercise</h2>
+      <h2>Add a custom exercise</h2>
       {added && (
         <p
           role="status"
-          className="mt-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800"
+          className="bg-accent-soft text-ink mt-3 rounded-lg px-4 py-2 text-sm"
         >
           Added “{added}”.
         </p>
       )}
       {formError && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="text-danger mt-3 text-sm">
           {formError}
         </p>
       )}

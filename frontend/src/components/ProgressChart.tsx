@@ -46,7 +46,7 @@ export function ProgressChart({ points }: { points: ProgressPoint[] }) {
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onBlur={() => setSelected(null)}
-      className="relative rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-500"
+      className="focus-visible:outline-accent relative rounded-lg focus-visible:outline-2"
       style={{ height: HEIGHT }}
     >
       {width > 0 && (
@@ -126,14 +126,14 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
               x2={width - MARGIN.right}
               y1={y(tick)}
               y2={y(tick)}
-              className="stroke-slate-200"
+              className="stroke-line"
             />
             <text
               x={MARGIN.left - 8}
               y={y(tick)}
               textAnchor="end"
               dominantBaseline="central"
-              className="fill-slate-500 tabular-nums"
+              className="fill-muted tabular-nums"
             >
               {tick}
             </text>
@@ -145,7 +145,7 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
             x={x(day)}
             y={HEIGHT - 8}
             textAnchor="middle"
-            className="fill-slate-500"
+            className="fill-muted"
           >
             {axisDate.format(day)}
           </text>
@@ -157,7 +157,7 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
             x2={active.x}
             y1={MARGIN.top}
             y2={PLOT_BOTTOM}
-            className="stroke-slate-400"
+            className="stroke-line-strong"
           />
         )}
         <polyline
@@ -166,7 +166,7 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
-          className="stroke-emerald-600"
+          className="stroke-accent"
         />
         {dots.map(
           (dot) =>
@@ -177,7 +177,7 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
                 cy={dot.y}
                 r={dot === active ? 6 : 4}
                 strokeWidth={2}
-                className="fill-emerald-600 stroke-white"
+                className="fill-accent stroke-surface"
               />
             ),
         )}
@@ -186,7 +186,7 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
             x={last.x}
             y={last.y - 12}
             textAnchor="middle"
-            className="fill-slate-900 font-semibold"
+            className="fill-ink font-semibold"
           >
             {formatKg(last.point.estimated_1rm)}
           </text>
@@ -216,14 +216,14 @@ function Tooltip({ point, x, chartWidth }: TooltipProps) {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute top-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm"
+      className="border-line bg-surface pointer-events-none absolute top-2 rounded-lg border px-3 py-2 text-xs shadow-sm"
       style={{ left, width: TOOLTIP_WIDTH }}
     >
       <p className="text-sm font-semibold">{formatKg(point.estimated_1rm)} kg</p>
-      <p className="text-slate-600">
+      <p className="text-muted">
         {formatKg(point.weight_kg)} kg × {point.reps}
       </p>
-      <p className="text-slate-500">{formatDate(point.date)}</p>
+      <p className="text-muted">{formatDate(point.date)}</p>
     </div>
   );
 }

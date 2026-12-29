@@ -32,9 +32,9 @@ export function Signup() {
 
   return (
     <div className="card mx-auto max-w-sm p-6">
-      <h1 className="text-xl font-bold">Create an account</h1>
+      <h1 className="text-3xl">Create an account</h1>
       {formError && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="text-danger mt-3 text-sm">
           {formError}
         </p>
       )}
@@ -86,9 +86,9 @@ export function Signup() {
           {signup.isPending ? "Creating account…" : "Sign up"}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="text-muted mt-4 text-center text-sm">
         Already have an account?{" "}
-        <Link to="/login" className="text-emerald-600 underline">
+        <Link to="/login" className="text-accent underline">
           Log in
         </Link>
       </p>

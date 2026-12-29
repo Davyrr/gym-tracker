@@ -1,16 +1,112 @@
 @import "tailwindcss";
 
+/* The class names below follow the active theme, so components never need to know
+   which one it is: bg-surface is dark grey in the dark theme, white in the light. */
+@theme inline {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  --color-record: var(--record);
+  --color-record-soft: var(--record-soft);
+  --color-record-line: var(--record-line);
+  --color-on-record: var(--on-record);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-solid: var(--danger-solid);
+}
+
+:root {
+  color-scheme: dark;
+  --canvas: #0b0d0c;
+  --surface: #141716;
+  --raised: #1e2221;
+  --line: #282d2b;
+  --line-strong: #4a524f;
+  --ink: #eff3f1;
+  --muted: #a3ada9;
+  --faint: #7f8a86;
+  --accent: #2edc8b;
+  --accent-hover: #5ce9a8;
+  --accent-soft: #11291e;
+  --on-accent: #04140c;
+  --record: #f7c948;
+  --record-soft: #262010;
+  --record-line: #5e4c17;
+  --on-record: #1c1503;
+  --danger: #ff8078;
+  --danger-soft: #2f1615;
+  --danger-solid: #c9302a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f3f5f4;
+  --surface: #ffffff;
+  --raised: #eef1f0;
+  --line: #dfe4e2;
+  --line-strong: #87918d;
+  --ink: #161b19;
+  --muted: #55605c;
+  --faint: #6b7571;
+  --accent: #047a50;
+  --accent-hover: #066543;
+  --accent-soft: #e2f5ec;
+  --on-accent: #ffffff;
+  --record: #8a5a00;
+  --record-soft: #fdf4da;
+  --record-line: #ecd48d;
+  --on-record: #ffffff;
+  --danger: #c0261f;
+  --danger-soft: #fdeceb;
+  --danger-solid: #c0261f;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink min-h-screen antialiased;
+  }
+  h1 {
+    @apply font-display text-4xl font-semibold;
+  }
+  h2 {
+    @apply font-display text-xl font-semibold;
+  }
+  :focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+}
+
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none;
+    @apply border-line-strong bg-canvas placeholder:text-faint focus:border-accent focus:ring-accent w-full rounded-lg border px-3 py-2 focus:ring-1 focus:outline-none;
   }
   .btn-primary {
-    @apply rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply bg-accent text-on-accent hover:bg-accent-hover rounded-lg px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply rounded-lg border border-slate-300 px-4 py-2 font-medium hover:bg-white;
+    @apply border-line-strong hover:bg-raised rounded-lg border px-4 py-2 font-medium;
   }
   .card {
-    @apply rounded-xl border border-slate-200 bg-white;
+    @apply border-line bg-surface rounded-xl border;
+  }
+  /* Weights, reps and times: large, narrow, and all digits equally wide. */
+  .number {
+    @apply font-display font-semibold tabular-nums;
   }
 }

@@ -24,17 +24,17 @@ export function SetRow({ set, number, workoutId, records = [] }: SetRowProps) {
 
   const summary = (
     <>
-      <span className="w-5 text-slate-400">{number}</span>
-      <span>
+      <span className="text-faint w-5 text-sm">{number}</span>
+      <span className="number text-xl leading-7">
         {formatKg(set.weight_kg)} kg × {set.reps}
-        {set.rpe && <span className="text-slate-500"> @ {Number(set.rpe)}</span>}
+        {set.rpe && <span className="text-muted text-base"> @ {Number(set.rpe)}</span>}
       </span>
     </>
   );
 
   if (saving) {
     return (
-      <li className="flex gap-3 py-1 text-slate-400" aria-busy="true">
+      <li className="text-faint flex items-baseline gap-3 py-1" aria-busy="true">
         {summary}
       </li>
     );
@@ -46,7 +46,7 @@ export function SetRow({ set, number, workoutId, records = [] }: SetRowProps) {
           type="button"
           aria-label={`Edit set ${number}`}
           onClick={() => setEditing(true)}
-          className="flex flex-1 gap-3 rounded py-1 text-left hover:bg-slate-50"
+          className="hover:bg-raised flex flex-1 items-baseline gap-3 rounded py-1 text-left"
         >
           {summary}
         </button>
@@ -71,7 +71,7 @@ function RecordBadge({ kinds }: { kinds: RecordKind[] }) {
   return (
     <span
       title={`Personal record: ${details}`}
-      className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800"
+      className="bg-record text-on-record rounded px-2 py-0.5 text-sm font-semibold"
     >
       PR
     </span>
@@ -122,15 +122,15 @@ function SetEditor({ set, number, workoutId, onDone }: SetEditorProps) {
   };
 
   const input =
-    "w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center focus:border-emerald-500 focus:outline-none";
+    "w-full rounded-lg border border-line-strong bg-canvas px-2 py-1.5 text-center text-ink focus:border-accent focus:outline-none";
 
   return (
     <form
       onSubmit={handleSave}
       aria-label={`Editing set ${number}`}
-      className="my-1 rounded-lg bg-slate-50 p-2"
+      className="bg-raised my-1 rounded-lg p-2"
     >
-      <div className="grid grid-cols-3 gap-2 text-xs font-medium text-slate-500">
+      <div className="text-muted grid grid-cols-3 gap-2 text-xs font-medium">
         <label>
           Weight (kg)
           <input inputMode="decimal" className={input} {...field("weight")} />
@@ -150,7 +150,7 @@ function SetEditor({ set, number, workoutId, onDone }: SetEditorProps) {
         </label>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="text-danger mt-2 text-sm">
           {error}
         </p>
       )}
@@ -163,7 +163,7 @@ function SetEditor({ set, number, workoutId, onDone }: SetEditorProps) {
         </button>
         <button
           type="button"
-          className="ml-auto px-3 py-1.5 font-medium text-red-600 hover:text-red-700"
+          className="text-danger hover:text-danger ml-auto px-3 py-1.5 font-medium"
           onClick={handleDelete}
           disabled={busy}
         >

@@ -17,9 +17,9 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
   const savedSets = workout.sets.filter((s) => s.id > 0).length;
 
   return (
-    <section className="mt-8 border-t border-slate-200 pt-6">
+    <section className="border-line mt-8 border-t pt-6">
       <label htmlFor={notesId} className="mb-1 block text-sm font-medium">
-        Notes <span className="font-normal text-slate-400">(optional)</span>
+        Notes <span className="text-faint font-normal">(optional)</span>
       </label>
       <textarea
         id={notesId}
@@ -31,20 +31,20 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
       />
 
       {finish.isError && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="text-danger mt-2 text-sm">
           Couldn't finish the workout. Try again.
         </p>
       )}
       <button
         type="button"
-        className="btn-primary mt-3 w-full py-3 text-lg"
+        className="btn-primary font-display mt-3 w-full py-3 text-xl"
         disabled={savedSets === 0 || savingSet || finish.isPending}
         onClick={() => finish.mutate(notes)}
       >
         {finish.isPending ? "Finishing…" : "Finish workout"}
       </button>
       {savedSets === 0 && (
-        <p className="mt-2 text-center text-sm text-slate-500">
+        <p className="text-muted mt-2 text-center text-sm">
           Log at least one set to finish.
         </p>
       )}
@@ -54,9 +54,9 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
           <div
             role="alertdialog"
             aria-label="Discard workout?"
-            className="rounded-lg bg-red-50 p-3"
+            className="bg-danger-soft rounded-lg p-3"
           >
-            <p className="text-red-800">
+            <p className="text-ink">
               Discard this workout
               {savedSets > 0 && ` and its ${plural(savedSets, "set")}`}? This can't be
               undone.
@@ -64,7 +64,7 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
             <div className="mt-2 flex justify-center gap-2">
               <button
                 type="button"
-                className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700"
+                className="bg-danger-solid rounded-lg px-3 py-1.5 font-medium text-white hover:brightness-110"
                 disabled={discard.isPending}
                 onClick={() =>
                   discard.mutate(undefined, {
@@ -83,7 +83,7 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
               </button>
             </div>
             {discard.isError && (
-              <p role="alert" className="mt-2 text-red-600">
+              <p role="alert" className="text-danger mt-2">
                 Couldn't discard the workout. Try again.
               </p>
             )}
@@ -91,7 +91,7 @@ export function FinishWorkout({ workout }: { workout: WorkoutDetail }) {
         ) : (
           <button
             type="button"
-            className="text-slate-500 underline hover:text-red-600"
+            className="text-muted hover:text-danger underline"
             onClick={() => setConfirmingDiscard(true)}
           >
             Discard workout

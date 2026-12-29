@@ -78,9 +78,9 @@ export function SetEntry({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-3 border-t border-slate-100 pt-3">
+    <form onSubmit={handleSubmit} className="border-line mt-3 border-t pt-3">
       {last && (
-        <p className="mb-2 text-xs text-slate-500">
+        <p className="text-muted mb-2 text-xs">
           Last time ({formatDay(last.date)}): {describeSets(last.sets)}
         </p>
       )}
@@ -96,7 +96,8 @@ export function SetEntry({
           onUse={() => setDraft({ ...toDraft(suggestion), rpe: values.rpe })}
         />
       )}
-      <div className="grid grid-cols-[1fr_1fr_4.5rem] gap-2">
+      {/* On a phone the weight gets its own row, so the buttons stay easy to hit. */}
+      <div className="grid grid-cols-[1fr_4.5rem] gap-2 *:first:col-span-2 sm:grid-cols-[1fr_1fr_4.5rem] sm:*:first:col-span-1">
         <NumberStepper
           label="Weight"
           unit="kg"
@@ -115,12 +116,12 @@ export function SetEntry({
           inputMode="numeric"
         />
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">
+          <label className="text-muted mb-1 block text-xs font-medium">
             RPE
             <input
               inputMode="decimal"
               placeholder="–"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-center text-lg font-normal text-slate-800 focus:border-emerald-500 focus:outline-none"
+              className="number border-line-strong bg-canvas text-ink placeholder:text-faint focus:border-accent mt-1 w-full rounded-lg border px-1 py-1.5 text-center text-3xl focus:outline-none"
               value={values.rpe}
               onChange={(e) => update("rpe")(e.target.value.replace(",", "."))}
             />
@@ -129,7 +130,7 @@ export function SetEntry({
       </div>
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="text-danger mt-2 text-sm">
           {error}
         </p>
       )}
@@ -176,21 +177,19 @@ function describeTarget({ weight_kg, reps }: Suggestion): string {
 /** "Suggested: 82.5 kg × 8" with the reason, and a button to fill it in. */
 function SuggestionHint({ suggestion, showReason, inUse, onUse }: SuggestionHintProps) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-2">
+    <div className="bg-accent-soft mb-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2">
       <div>
-        <p className="text-sm font-medium text-emerald-900">
+        <p className="text-ink text-sm font-medium">
           Suggested: {describeTarget(suggestion)}
         </p>
-        {showReason && (
-          <p className="mt-0.5 text-xs text-emerald-800">{suggestion.reason}</p>
-        )}
+        {showReason && <p className="text-ink mt-0.5 text-xs">{suggestion.reason}</p>}
       </div>
       {!inUse && (
         <button
           type="button"
           onClick={onUse}
           aria-label="Use suggestion"
-          className="shrink-0 rounded-lg border border-emerald-600 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100"
+          className="border-accent text-accent hover:bg-accent hover:text-on-accent shrink-0 rounded-lg border px-4 py-2 text-sm font-medium"
         >
           Use
         </button>

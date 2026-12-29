@@ -11,9 +11,9 @@ export function NewRecords({ records }: { records: NewRecord[] }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4"
+      className="border-record-line bg-record-soft mt-4 rounded-xl border p-4"
     >
-      <h2 id={headingId} className="font-semibold text-amber-900">
+      <h2 id={headingId} className="text-record">
         {records.length === 1 ? "New personal record" : "New personal records"}
       </h2>
       <div className="mt-2 space-y-3 text-sm">
@@ -26,12 +26,12 @@ export function NewRecords({ records }: { records: NewRecord[] }) {
                   key={record.kind}
                   className="flex flex-wrap items-baseline justify-between gap-x-3 py-0.5"
                 >
-                  <span className="text-slate-600">{recordLabels[record.kind]}</span>{" "}
+                  <span className="text-muted">{recordLabels[record.kind]}</span>{" "}
                   <span>
-                    <span className="font-semibold">
+                    <span className="number text-lg">
                       {formatRecordValue(record.kind, record.value)}
                     </span>{" "}
-                    <span className="text-slate-500">
+                    <span className="text-muted ml-1">
                       (was {formatRecordValue(record.kind, record.previous)})
                     </span>
                   </span>

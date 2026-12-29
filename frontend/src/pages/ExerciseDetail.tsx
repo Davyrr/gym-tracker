@@ -17,10 +17,10 @@ export function ExerciseDetail() {
     const notFound = error instanceof ApiError && error.status === 404;
     return (
       <div className="py-12 text-center">
-        <p className="text-slate-600">
+        <p className="text-muted">
           {notFound ? "Exercise not found." : "Couldn't load this exercise."}
         </p>
-        <Link to="/exercises" className="mt-4 inline-block text-emerald-600 underline">
+        <Link to="/exercises" className="text-accent mt-4 inline-block underline">
           Back to exercises
         </Link>
       </div>
@@ -35,22 +35,22 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
 
   return (
     <>
-      <Link to="/exercises" className="text-sm text-emerald-600 hover:underline">
+      <Link to="/exercises" className="text-accent text-sm hover:underline">
         All exercises
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">{exercise.name}</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <h1 className="mt-2">{exercise.name}</h1>
+      <p className="text-muted mt-1 text-sm">
         {exercise.muscle_group_label} · {exercise.equipment_label}
       </p>
 
       {progress.isPending || records.isPending ? (
         <Spinner />
       ) : !progress.data || !records.data ? (
-        <p role="alert" className="mt-6 text-sm text-red-600">
+        <p role="alert" className="text-danger mt-6 text-sm">
           Couldn't load your progress.
         </p>
       ) : records.data.length === 0 ? (
-        <p className="mt-6 text-slate-500">
+        <p className="text-muted mt-6">
           You haven't logged this exercise yet. Your progress will show up here once you
           do.
         </p>
@@ -75,13 +75,13 @@ function Bests({ records }: { records: ExerciseRecord[] }) {
         <Link
           key={record.kind}
           to={`/workouts/${record.workout_id}`}
-          className="card block p-4 hover:border-emerald-300"
+          className="card hover:border-accent block p-4"
         >
-          <p className="text-sm text-slate-500">{recordLabels[record.kind]}</p>
-          <p className="mt-1 text-2xl font-semibold">
+          <p className="text-muted text-sm">{recordLabels[record.kind]}</p>
+          <p className="number mt-1 text-4xl">
             {formatRecordValue(record.kind, record.value)}
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="text-muted mt-1 text-sm">
             {record.kind === "estimated_1rm" &&
               `${formatKg(record.weight_kg)} kg × ${record.reps} · `}
             {formatDate(record.date)}
@@ -95,22 +95,20 @@ function Bests({ records }: { records: ExerciseRecord[] }) {
 function Progress({ points }: { points: ProgressPoint[] }) {
   return (
     <section aria-labelledby="progress-heading" className="card mt-4 p-4">
-      <h2 id="progress-heading" className="font-semibold">
-        Estimated 1RM over time
-      </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <h2 id="progress-heading">Estimated 1RM over time</h2>
+      <p className="text-muted mt-1 text-sm">
         The most you could probably lift once, in kg, based on your best set of each
         workout.
       </p>
 
       {points.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="text-muted mt-4 text-sm">
           Nothing to show yet. This needs a finished workout with added weight.
         </p>
       ) : (
         <>
           {points.length === 1 ? (
-            <p className="mt-4 text-sm text-slate-600">
+            <p className="text-muted mt-4 text-sm">
               Do this exercise in one more workout to see a chart.
             </p>
           ) : (
@@ -130,19 +128,19 @@ function PointsTable({ points }: { points: ProgressPoint[] }) {
   return (
     <table className="mt-4 w-full text-sm">
       <thead>
-        <tr className="border-b border-slate-200 text-left text-slate-500">
+        <tr className="border-line text-muted border-b text-left">
           <th className="py-2 font-normal">Workout</th>
           <th className="py-2 font-normal">Best set</th>
           <th className="py-2 text-right font-normal">Estimated 1RM</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100">
+      <tbody className="divide-line divide-y">
         {[...points].reverse().map((point) => (
           <tr key={point.workout_id}>
             <td className="py-2">
               <Link
                 to={`/workouts/${point.workout_id}`}
-                className="text-emerald-700 hover:underline"
+                className="text-accent hover:underline"
               >
                 {formatDate(point.date)}
               </Link>

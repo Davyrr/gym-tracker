@@ -29,24 +29,22 @@ export function RestTimer({ remaining, onAdjust, onSkip }: RestTimerProps) {
       role="timer"
       aria-label="Rest timer"
       className={`fixed inset-x-0 bottom-0 z-10 border-t px-4 py-3 shadow-lg ${
-        done
-          ? "border-emerald-700 bg-emerald-600 text-white"
-          : "border-slate-200 bg-white"
+        done ? "border-accent bg-accent text-on-accent" : "border-line bg-raised"
       }`}
     >
       <div className="mx-auto flex max-w-3xl items-center gap-3">
         <div className="flex-1">
-          <p className={`text-xs ${done ? "text-emerald-100" : "text-slate-500"}`}>
+          <p className={`text-xs ${done ? "text-on-accent" : "text-muted"}`}>
             {done ? "Rest over" : "Rest"}
           </p>
-          <p className="text-2xl font-bold tabular-nums">{formatClock(remaining)}</p>
+          <p className="number text-4xl leading-none">{formatClock(remaining)}</p>
         </div>
         {!done && (
           <>
             <button
               type="button"
               aria-label="15 seconds less"
-              className={`${button} bg-slate-100 hover:bg-slate-200`}
+              className={`${button} border-line-strong hover:bg-line border`}
               onClick={() => onAdjust(-15)}
             >
               −15s
@@ -54,7 +52,7 @@ export function RestTimer({ remaining, onAdjust, onSkip }: RestTimerProps) {
             <button
               type="button"
               aria-label="15 seconds more"
-              className={`${button} bg-slate-100 hover:bg-slate-200`}
+              className={`${button} border-line-strong hover:bg-line border`}
               onClick={() => onAdjust(15)}
             >
               +15s
@@ -63,7 +61,7 @@ export function RestTimer({ remaining, onAdjust, onSkip }: RestTimerProps) {
         )}
         <button
           type="button"
-          className={`${button} ${done ? "bg-white text-emerald-700" : "text-slate-500"}`}
+          className={`${button} ${done ? "bg-on-accent text-accent" : "text-muted"}`}
           onClick={onSkip}
         >
           {done ? "Dismiss" : "Skip"}

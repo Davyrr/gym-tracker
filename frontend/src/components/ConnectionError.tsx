@@ -2,7 +2,7 @@
 export function ConnectionError({ onRetry }: { onRetry: () => void }) {
   return (
     <div role="alert" className="py-12 text-center">
-      <p className="text-slate-600">
+      <p className="text-muted">
         Couldn't reach the server. Check your connection and try again.
       </p>
       <button type="button" className="btn-secondary mt-4" onClick={onRetry}>

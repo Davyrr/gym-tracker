@@ -32,7 +32,7 @@ export function NumberStepper({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-slate-500">
+      <label htmlFor={id} className="text-muted mb-1 block text-xs font-medium">
         {label}
         {unit && ` (${unit})`}
       </label>
@@ -41,14 +41,14 @@ export function NumberStepper({
           type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
           onClick={() => nudge(-1)}
-          className="w-11 rounded-l-lg border border-r-0 border-slate-300 bg-slate-50 text-lg font-medium hover:bg-slate-100"
+          className="border-line-strong bg-raised hover:bg-line w-14 shrink-0 rounded-l-lg border border-r-0 text-lg font-medium"
         >
           −
         </button>
         <input
           id={id}
           inputMode={inputMode}
-          className="w-full min-w-0 border border-slate-300 px-2 py-2 text-center text-lg focus:border-emerald-500 focus:outline-none"
+          className="number border-line-strong bg-canvas focus:border-accent w-full min-w-0 border px-1 py-1.5 text-center text-3xl focus:outline-none"
           value={value}
           onChange={(e) => onChange(e.target.value.replace(",", "."))}
         />
@@ -56,7 +56,7 @@ export function NumberStepper({
           type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
           onClick={() => nudge(1)}
-          className="w-11 rounded-r-lg border border-l-0 border-slate-300 bg-slate-50 text-lg font-medium hover:bg-slate-100"
+          className="border-line-strong bg-raised hover:bg-line w-14 shrink-0 rounded-r-lg border border-l-0 text-lg font-medium"
         >
           +
         </button>

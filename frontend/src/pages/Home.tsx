@@ -11,10 +11,8 @@ export function Home() {
 
   return (
     <section className="py-12 text-center">
-      <h1 className="text-4xl font-bold tracking-tight">
-        Lift smarter, not just heavier.
-      </h1>
-      <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
+      <h1 className="text-5xl sm:text-6xl">Lift smarter, not just heavier.</h1>
+      <p className="text-muted mx-auto mt-4 max-w-xl text-lg">
         Track your training in one place: every exercise, every set, every session.
       </p>
       <div className="mt-8 flex justify-center gap-3">
