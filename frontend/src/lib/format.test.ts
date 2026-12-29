@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDuration, formatKg, plural } from "./format";
+import { formatDate, formatDuration, formatKg, plural } from "./format";
 
 describe("format helpers", () => {
   it.each([
@@ -18,6 +18,12 @@ describe("format helpers", () => {
     [75 * 60, "1 h 15 min"],
   ])("formatDuration(%i) = %s", (seconds, text) => {
     expect(formatDuration(seconds)).toBe(text);
+  });
+});
+
+describe("formatDate", () => {
+  it("includes the year", () => {
+    expect(formatDate("2026-12-05")).toBe("5 Dec 2026");
   });
 });
 

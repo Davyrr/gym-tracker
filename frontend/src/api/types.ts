@@ -108,6 +108,27 @@ export interface NewRecord {
   exercise_name: string;
 }
 
+/** One of your all-time bests for an exercise, with the workout it's from. */
+export interface ExerciseRecord {
+  kind: RecordKind;
+  value: string; // kg, or a number of reps
+  set_id: number;
+  weight_kg: string; // decimal as string
+  reps: number;
+  workout_id: number;
+  date: string; // YYYY-MM-DD
+}
+
+/** The best set of one workout, by estimated 1-rep max. */
+export interface ProgressPoint {
+  workout_id: number;
+  date: string; // YYYY-MM-DD
+  set_id: number;
+  weight_kg: string; // decimal as string
+  reps: number;
+  estimated_1rm: string; // decimal as string, in kg
+}
+
 /** Rep range and weight jump used for suggestions on one exercise. */
 export interface ExerciseSettings {
   rep_min: number;

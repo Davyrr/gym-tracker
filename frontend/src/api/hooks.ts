@@ -4,11 +4,13 @@ import { ApiError, api } from "./client";
 import type {
   Exercise,
   ExerciseChoices,
+  ExerciseRecord,
   MeResponse,
   NewExercise,
   LastPerformance,
   NewRecord,
   NewWorkoutSet,
+  ProgressPoint,
   Suggestion,
   User,
   WorkoutDetail,
@@ -19,6 +21,9 @@ import type {
 export const queryKeys = {
   me: ["me"] as const,
   exercises: (q: string, muscle: string) => ["exercises", { q, muscle }] as const,
+  exercise: (id: number) => ["exercise", id] as const,
+  exerciseProgress: (id: number) => ["exercise-progress", id] as const,
+  exerciseRecords: (id: number) => ["exercise-records", id] as const,
   exerciseChoices: ["exercise-choices"] as const,
   workouts: ["workouts"] as const,
   activeWorkout: ["workouts", "active"] as const,
@@ -84,6 +89,32 @@ export function useExercises(q: string, muscle: string) {
     queryKey: queryKeys.exercises(q, muscle),
     queryFn: () => api.get<Exercise[]>(`/exercises/${qs ? `?${qs}` : ""}`),
     placeholderData: (previous) => previous, // keep the list while typing
+  });
+}
+
+export function useExercise(id: number) {
+  return useQuery({
+    queryKey: queryKeys.exercise(id),
+    queryFn: () => api.get<Exercise>(`/exercises/${id}/`),
+    staleTime: Infinity, // exercises can't be edited
+  });
+}
+
+/** The best set of each finished workout with this exercise, oldest first. */
+export function useExerciseProgress(id: number) {
+  return useQuery({
+    queryKey: queryKeys.exerciseProgress(id),
+    queryFn: () => api.get<{ progress: ProgressPoint[] }>(`/exercises/${id}/progress/`),
+    select: (data) => data.progress,
+  });
+}
+
+/** Your all-time bests for an exercise. */
+export function useExerciseRecords(id: number) {
+  return useQuery({
+    queryKey: queryKeys.exerciseRecords(id),
+    queryFn: () => api.get<{ records: ExerciseRecord[] }>(`/exercises/${id}/records/`),
+    select: (data) => data.records,
   });
 }
 

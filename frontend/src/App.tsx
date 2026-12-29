@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { RequireAuth, RequireGuest } from "./components/RouteGuards";
 import { Dashboard } from "./pages/Dashboard";
+import { ExerciseDetail } from "./pages/ExerciseDetail";
 import { Exercises } from "./pages/Exercises";
 import { History } from "./pages/History";
 import { Home } from "./pages/Home";
@@ -25,6 +26,7 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="exercises" element={<Exercises />} />
+          <Route path="exercises/:id" element={<ExerciseDetail />} />
           <Route path="history" element={<History />} />
           <Route path="workouts/:id" element={<WorkoutLog />} />
         </Route>

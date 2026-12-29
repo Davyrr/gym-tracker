@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { ApiError, formErrorMessage } from "@/api/client";
 import { useCreateExercise, useExerciseChoices, useExercises } from "@/api/hooks";
@@ -66,21 +66,23 @@ export function Exercises() {
             </p>
             <ul className="card divide-y divide-slate-100">
               {exercises.map((exercise) => (
-                <li
-                  key={exercise.id}
-                  className="flex items-center justify-between px-4 py-3"
-                >
-                  <span className="font-medium">
-                    {exercise.name}
-                    {exercise.is_custom && (
-                      <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-700">
-                        custom
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-sm text-slate-500">
-                    {exercise.muscle_group_label} · {exercise.equipment_label}
-                  </span>
+                <li key={exercise.id}>
+                  <Link
+                    to={`/exercises/${exercise.id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50"
+                  >
+                    <span className="font-medium">
+                      {exercise.name}
+                      {exercise.is_custom && (
+                        <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-700">
+                          custom
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-sm text-slate-500">
+                      {exercise.muscle_group_label} · {exercise.equipment_label}
+                    </span>
+                  </Link>
                 </li>
               ))}
               {exercises.length === 0 && (

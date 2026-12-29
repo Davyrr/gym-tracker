@@ -25,6 +25,18 @@ export function formatDay(isoDate: string): string {
   return dayFormat.format(new Date(isoDate));
 }
 
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+/** Like formatDay, but with the year, for lists that go back further. */
+export function formatDate(isoDate: string): string {
+  return dateFormat.format(new Date(isoDate));
+}
+
 /** 3120 → "52 min", 4500 → "1 h 15 min". */
 export function formatDuration(seconds: number): string {
   const minutes = Math.max(1, Math.round(seconds / 60));
