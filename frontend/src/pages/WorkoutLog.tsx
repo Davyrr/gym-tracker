@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { ApiError } from "@/api/client";
@@ -7,6 +7,7 @@ import type { Exercise, NewRecord, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { FinishWorkout } from "@/components/FinishWorkout";
 import { NewRecords } from "@/components/NewRecords";
+import { RecordBanner } from "@/components/RecordBanner";
 import { RestTimer } from "@/components/RestTimer";
 import { SetEntry } from "@/components/SetEntry";
 import { SetRow } from "@/components/SetRow";
@@ -14,6 +15,7 @@ import { Spinner } from "@/components/Spinner";
 import { useRestTimer } from "@/hooks/useRestTimer";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
 import { formatDay, formatDuration, formatTime, plural } from "@/lib/format";
+import { findBeatenRecord, type BeatenRecord } from "@/lib/records";
 
 export function WorkoutLog() {
   const id = Number(useParams().id);
@@ -43,6 +45,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
   const [picking, setPicking] = useState(false);
   const blocks = buildExerciseBlocks(workout.sets, pending);
   const records = useWorkoutRecords(workout.id);
+  const [beaten, clearBeaten] = useBeatenRecord(records.data);
   const rest = useRestTimer(workout.id);
 
   const handlePick = (exercise: Exercise) => {
@@ -128,11 +131,31 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
         </>
       )}
 
+      {workout.is_active && <RecordBanner record={beaten} onDone={clearBeaten} />}
+
       {picking && (
         <ExercisePicker onPick={handlePick} onClose={() => setPicking(false)} />
       )}
     </>
   );
+}
+
+/** The record that was beaten while this screen was open, until it's cleared. */
+function useBeatenRecord(
+  records: NewRecord[] | undefined,
+): [BeatenRecord | null, () => void] {
+  const [seen, setSeen] = useState(records);
+  const [beaten, setBeaten] = useState<BeatenRecord | null>(null);
+
+  if (records !== seen) {
+    setSeen(records);
+    // The first answer only says where things stood when the screen opened.
+    const found = seen && records ? findBeatenRecord(seen, records) : null;
+    if (found) setBeaten(found);
+  }
+
+  const clear = useCallback(() => setBeaten(null), []);
+  return [beaten, clear];
 }
 
 interface ExerciseCardProps {

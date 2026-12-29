@@ -36,3 +36,35 @@ export function groupRecords(records: NewRecord[]): ExerciseRecords[] {
   }
   return [...groups.values()];
 }
+
+/** A record beaten just now, for the banner that shows it off. */
+export interface BeatenRecord {
+  exerciseName: string;
+  kind: RecordKind;
+  from: string;
+  to: string;
+}
+
+/**
+ * Compares a workout's records before and after a set was logged, and returns the
+ * one that just went up, or null. Deleting a set can only bring an older, lower
+ * record back, so that never counts.
+ */
+export function findBeatenRecord(
+  before: NewRecord[],
+  after: NewRecord[],
+): BeatenRecord | null {
+  const earlier = (record: NewRecord) =>
+    before.find((r) => r.exercise === record.exercise && r.kind === record.kind);
+  const beaten = after.find((record) => {
+    const old = earlier(record);
+    return !old || Number(record.value) > Number(old.value);
+  });
+  if (!beaten) return null;
+  return {
+    exerciseName: beaten.exercise_name,
+    kind: beaten.kind,
+    from: earlier(beaten)?.value ?? beaten.previous,
+    to: beaten.value,
+  };
+}

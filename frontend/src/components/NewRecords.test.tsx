@@ -141,6 +141,31 @@ describe("PR badges", () => {
   });
 });
 
+describe("record banner", () => {
+  const banner = () => screen.queryByText(/New personal record, Bench Press/);
+
+  it("shows the old and new best right after the set is logged", async () => {
+    workoutApi({ sets: [makeSet({ id: 1, weight_kg: "80.00" })] });
+    const { user } = renderApp("/workouts/7");
+    const card = await benchCard();
+
+    await user.click(within(card).getByRole("button", { name: "Increase weight" }));
+    await user.click(within(card).getByRole("button", { name: "Log set" }));
+
+    await waitFor(() =>
+      expect(banner()).toHaveTextContent("Heaviest weight: 82.5 kg, was 80 kg."),
+    );
+  });
+
+  it("stays away for records that were there when the screen opened", async () => {
+    workoutApi({ sets: [warmUp, heavy] });
+    renderApp("/workouts/7");
+    await within(await benchCard()).findByText("PR");
+
+    expect(banner()).not.toBeInTheDocument();
+  });
+});
+
 describe("records in the workout summary", () => {
   it("shows them with the old best once the workout is finished", async () => {
     workoutApi({ sets: [warmUp, heavy] });

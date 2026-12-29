@@ -110,3 +110,48 @@
     @apply font-display font-semibold tabular-nums;
   }
 }
+
+@layer components {
+  .record-banner {
+    animation: record-banner 4.5s both;
+  }
+  /* Lands just after the number has finished counting. */
+  .record-stamp {
+    rotate: -8deg;
+    animation: stamp 0.25s 1.1s cubic-bezier(0.3, 0, 0.6, 1) backwards;
+  }
+  .record-badge {
+    animation: stamp 0.25s cubic-bezier(0.3, 0, 0.6, 1) backwards;
+  }
+}
+
+@keyframes record-banner {
+  0% {
+    translate: 0 -100%;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  8%,
+  92% {
+    translate: 0 0;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    translate: 0 -110%;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

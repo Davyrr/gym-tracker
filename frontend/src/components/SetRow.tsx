@@ -71,7 +71,7 @@ function RecordBadge({ kinds }: { kinds: RecordKind[] }) {
   return (
     <span
       title={`Personal record: ${details}`}
-      className="bg-record text-on-record rounded px-2 py-0.5 text-sm font-semibold"
+      className="record-badge bg-record text-on-record rounded px-2 py-0.5 text-sm font-semibold"
     >
       PR
     </span>
