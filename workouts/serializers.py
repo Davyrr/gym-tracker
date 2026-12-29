@@ -169,3 +169,15 @@ class NewRecordSerializer(RecordSerializer):
     previous = serializers.CharField()
     exercise = serializers.IntegerField(source="set.exercise_id")
     exercise_name = serializers.CharField(source="set.exercise.name")
+
+
+class ProgressPointSerializer(serializers.ModelSerializer):
+    """The best set of one workout, as a point on the progress chart."""
+
+    date = serializers.DateField(source="workout.date")
+    set_id = serializers.IntegerField(source="id")
+    estimated_1rm = serializers.DecimalField(max_digits=7, decimal_places=1)
+
+    class Meta:
+        model = WorkoutSet
+        fields = ["workout_id", "date", "set_id", "weight_kg", "reps", "estimated_1rm"]

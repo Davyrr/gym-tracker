@@ -1,5 +1,6 @@
 from collections import defaultdict
 from decimal import Decimal
+from itertools import groupby
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, DecimalField, F, Max, Prefetch, Sum, Value
@@ -21,13 +22,14 @@ from .progression import (
     default_increment,
     suggest_next,
 )
-from .records import best_sets, new_records
+from .records import best_sets, new_records, strongest_set
 from .serializers import (
     ExerciseRecordSerializer,
     ExerciseSerializer,
     ExerciseSettingsSerializer,
     NewRecordSerializer,
     PreviousSetSerializer,
+    ProgressPointSerializer,
     SuggestionSerializer,
     WorkoutDetailSerializer,
     WorkoutSetSerializer,
@@ -53,6 +55,15 @@ class ExerciseListCreate(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+
+class ExerciseDetail(generics.RetrieveAPIView):
+    """GET one built-in exercise, or one of the user's own."""
+
+    serializer_class = ExerciseSerializer
+
+    def get_queryset(self):
+        return Exercise.objects.available_to(self.request.user)
 
 
 @api_view(["GET"])
@@ -299,6 +310,28 @@ def exercise_records(request: Request, pk: int) -> Response:
     sets = WorkoutSet.objects.filter(workout__user=request.user, exercise=exercise)
     records = best_sets(oldest_first(sets.select_related("workout")))
     return Response({"records": ExerciseRecordSerializer(records, many=True).data})
+
+
+@api_view(["GET"])
+def exercise_progress(request: Request, pk: int) -> Response:
+    """Your estimated 1-rep max over time: the best set from each workout with
+    this exercise, oldest first.
+
+    The workout in progress is left out, because a warm-up set would look like
+    a sudden drop. So are workouts where you added no weight."""
+    exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=pk)
+    sets = WorkoutSet.objects.filter(
+        workout__user=request.user, workout__finished_at__isnull=False, exercise=exercise
+    )
+    # The workout id keeps sets together if two workouts started at the same moment.
+    sets = sets.select_related("workout").order_by(
+        "workout__started_at", "workout_id", "order", "id"
+    )
+    best_per_workout = [
+        strongest_set(workout_sets) for _, workout_sets in groupby(sets, key=lambda s: s.workout_id)
+    ]
+    points = [best for best in best_per_workout if best is not None]
+    return Response({"progress": ProgressPointSerializer(points, many=True).data})
 
 
 @api_view(["GET"])

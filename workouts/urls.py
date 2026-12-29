@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path("exercises/", views.ExerciseListCreate.as_view(), name="api-exercises"),
     path("exercises/choices/", views.exercise_choices, name="api-exercise-choices"),
+    path("exercises/<int:pk>/", views.ExerciseDetail.as_view(), name="api-exercise-detail"),
     path(
         "exercises/<int:pk>/last-performance/",
         views.last_performance,
@@ -24,6 +25,11 @@ urlpatterns = [
         "exercises/<int:pk>/records/",
         views.exercise_records,
         name="api-exercise-records",
+    ),
+    path(
+        "exercises/<int:pk>/progress/",
+        views.exercise_progress,
+        name="api-exercise-progress",
     ),
     path("workouts/", views.WorkoutListCreate.as_view(), name="api-workouts"),
     path("workouts/active/", views.active_workout, name="api-workout-active"),

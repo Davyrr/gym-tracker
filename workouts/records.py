@@ -7,7 +7,7 @@ fixing a typo or deleting a set can never leave a wrong record behind.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -42,6 +42,15 @@ def estimate_1rm(weight_kg: Decimal, reps: int) -> Decimal:
     return (weight_kg * (1 + Decimal(reps) / 30)).quantize(Decimal("0.1"))
 
 
+def strongest_set(sets: Iterable[Lift]) -> Lift | None:
+    """The set with the best estimated 1-rep max; the first one if several are equal.
+
+    None if every set was done without added weight.
+    """
+    weighted = [s for s in sets if s.weight_kg > 0]
+    return max(weighted, key=lambda s: estimate_1rm(s.weight_kg, s.reps), default=None)
+
+
 def best_sets(sets: Sequence[Lift]) -> list[Record]:
     """The best set of each kind; the earliest one if several are equal.
 
@@ -53,7 +62,7 @@ def best_sets(sets: Sequence[Lift]) -> list[Record]:
     if weighted:
         heaviest = max(weighted, key=lambda s: s.weight_kg)
         records.append(Record(RecordKind.WEIGHT, heaviest, heaviest.weight_kg))
-        strongest = max(weighted, key=lambda s: estimate_1rm(s.weight_kg, s.reps))
+        strongest = strongest_set(weighted)
         records.append(
             Record(
                 RecordKind.ESTIMATED_1RM,
