@@ -68,6 +68,10 @@ class WorkoutSummarySerializer(DurationMixin, serializers.ModelSerializer):
 
 class WorkoutSetSerializer(serializers.ModelSerializer):
     exercise_name = serializers.CharField(source="exercise.name", read_only=True)
+    muscle_group = serializers.CharField(source="exercise.muscle_group", read_only=True)
+    muscle_group_label = serializers.CharField(
+        source="exercise.get_muscle_group_display", read_only=True
+    )
     estimated_1rm = serializers.DecimalField(max_digits=7, decimal_places=1, read_only=True)
 
     class Meta:
@@ -76,6 +80,8 @@ class WorkoutSetSerializer(serializers.ModelSerializer):
             "id",
             "exercise",
             "exercise_name",
+            "muscle_group",
+            "muscle_group_label",
             "order",
             "weight_kg",
             "reps",

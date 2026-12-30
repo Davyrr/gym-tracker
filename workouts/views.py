@@ -1,4 +1,5 @@
 from collections import defaultdict
+from datetime import timedelta
 from decimal import Decimal
 from itertools import groupby
 
@@ -6,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, DecimalField, F, Max, Prefetch, Sum, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.decorators import api_view
 from rest_framework.request import Request
@@ -358,3 +360,24 @@ def workout_records(request: Request, pk: int) -> Response:
         for record in new_records(sets, earlier_by_exercise[exercise_id])
     ]
     return Response({"records": NewRecordSerializer(records, many=True).data})
+
+
+# ---- Muscles ---------------------------------------------------------------
+
+
+@api_view(["GET"])
+def weekly_muscle_sets(request: Request) -> Response:
+    """How many sets you did for each muscle group since Monday, most first.
+
+    Each set counts for the main muscle of its exercise. The workout in progress
+    is included, so the numbers go up while you train."""
+    today = timezone.localdate()
+    monday = today - timedelta(days=today.weekday())
+    rows = (
+        WorkoutSet.objects.filter(workout__user=request.user, workout__date__gte=monday)
+        .values(muscle_group=F("exercise__muscle_group"))
+        .annotate(sets=Count("id"))
+        .order_by("-sets", "muscle_group")
+    )
+    muscles = [{**row, "label": MuscleGroup(row["muscle_group"]).label} for row in rows]
+    return Response({"week_start": monday, "muscles": muscles})

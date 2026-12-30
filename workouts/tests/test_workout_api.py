@@ -83,6 +83,8 @@ def test_workout_detail_includes_sets_in_order(auth_client, workout, bench):
         "id": sets[0]["id"],
         "exercise": bench.id,
         "exercise_name": "Bench Press",
+        "muscle_group": "chest",
+        "muscle_group_label": "Chest",
         "order": 1,
         "weight_kg": "80.00",
         "reps": 8,
