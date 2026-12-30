@@ -4,7 +4,7 @@ import { ApiError } from "@/api/client";
 import { useExercise, useExerciseProgress, useExerciseRecords } from "@/api/hooks";
 import type { Exercise, ExerciseRecord, ProgressPoint } from "@/api/types";
 import { ProgressChart } from "@/components/ProgressChart";
-import { Spinner } from "@/components/Spinner";
+import { Block, Skeleton } from "@/components/Skeleton";
 import { formatDate, formatKg } from "@/lib/format";
 import { formatRecordValue, recordLabels } from "@/lib/records";
 
@@ -12,7 +12,14 @@ export function ExerciseDetail() {
   const id = Number(useParams().id);
   const { data: exercise, isPending, error } = useExercise(id);
 
-  if (isPending) return <Spinner />;
+  if (isPending) {
+    return (
+      <Skeleton>
+        <Block className="mt-7 h-10 w-48" />
+        <ProgressBlocks />
+      </Skeleton>
+    );
+  }
   if (!exercise) {
     const notFound = error instanceof ApiError && error.status === 404;
     return (
@@ -27,6 +34,19 @@ export function ExerciseDetail() {
     );
   }
   return <ExerciseScreen exercise={exercise} />;
+}
+
+/** Where the all-time bests and the chart will be. */
+function ProgressBlocks() {
+  return (
+    <>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Block className="h-28" />
+        <Block className="h-28" />
+      </div>
+      <Block className="mt-4 h-96" />
+    </>
+  );
 }
 
 function ExerciseScreen({ exercise }: { exercise: Exercise }) {
@@ -44,7 +64,9 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       </p>
 
       {progress.isPending || records.isPending ? (
-        <Spinner />
+        <Skeleton>
+          <ProgressBlocks />
+        </Skeleton>
       ) : !progress.data || !records.data ? (
         <p role="alert" className="text-danger mt-6 text-sm">
           Couldn't load your progress.

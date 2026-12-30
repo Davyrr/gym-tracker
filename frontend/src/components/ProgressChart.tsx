@@ -162,11 +162,12 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
         )}
         <polyline
           points={dots.map((dot) => `${dot.x},${dot.y}`).join(" ")}
+          pathLength={1} // lets the CSS draw the line without knowing its length
           fill="none"
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
-          className="stroke-accent"
+          className="chart-line stroke-accent"
         />
         {dots.map(
           (dot) =>
@@ -177,7 +178,7 @@ function Plot({ points, width, selected, onSelect }: PlotProps) {
                 cy={dot.y}
                 r={dot === active ? 6 : 4}
                 strokeWidth={2}
-                className="fill-accent stroke-surface"
+                className="chart-dot fill-accent stroke-surface"
               />
             ),
         )}

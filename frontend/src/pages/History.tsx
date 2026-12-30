@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import { useWorkouts } from "@/api/hooks";
 import type { WorkoutSummary } from "@/api/types";
-import { Spinner } from "@/components/Spinner";
+import { ListSkeleton } from "@/components/Skeleton";
 import { formatDay, formatDuration, plural } from "@/lib/format";
 
 export function History() {
@@ -13,7 +13,7 @@ export function History() {
     <>
       <h1>History</h1>
       {isPending ? (
-        <Spinner />
+        <ListSkeleton rows={6} className="mt-3 h-20" />
       ) : !workouts ? (
         <p className="text-danger mt-6 text-sm">Couldn't load your workouts.</p>
       ) : finished.length === 0 ? (

@@ -12,7 +12,7 @@ import { RecordBanner } from "@/components/RecordBanner";
 import { RestTimer } from "@/components/RestTimer";
 import { SetEntry } from "@/components/SetEntry";
 import { SetRow } from "@/components/SetRow";
-import { Spinner } from "@/components/Spinner";
+import { Block, Skeleton } from "@/components/Skeleton";
 import { useRestTimer } from "@/hooks/useRestTimer";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
 import { formatDay, formatDuration, formatTime, plural } from "@/lib/format";
@@ -23,7 +23,14 @@ export function WorkoutLog() {
   const id = Number(useParams().id);
   const { data: workout, isPending, error } = useWorkout(id);
 
-  if (isPending) return <Spinner />;
+  if (isPending) {
+    return (
+      <Skeleton>
+        <Block className="h-10 w-48" />
+        <Block className="mt-6 h-72" />
+      </Skeleton>
+    );
+  }
   const notFound = error instanceof ApiError && error.status === 404;
   // If only a refresh failed, keep showing the workout we already have.
   if (!workout || notFound) {
@@ -191,7 +198,7 @@ function ExerciseCard({
         <ol className="mt-2 text-sm">
           {block.sets.map((set, index) => (
             <SetRow
-              key={set.id}
+              key={set.order} // the id changes once the set is saved
               set={set}
               number={index + 1}
               workoutId={workoutId}

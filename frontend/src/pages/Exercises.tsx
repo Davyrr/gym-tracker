@@ -5,7 +5,7 @@ import { ApiError, formErrorMessage } from "@/api/client";
 import { useCreateExercise, useExerciseChoices, useExercises } from "@/api/hooks";
 import type { NewExercise, Option } from "@/api/types";
 import { FormField } from "@/components/FormField";
-import { Spinner } from "@/components/Spinner";
+import { ListSkeleton } from "@/components/Skeleton";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { plural } from "@/lib/format";
 
@@ -56,7 +56,7 @@ export function Exercises() {
 
       <div className="mt-4">
         {isPending ? (
-          <Spinner />
+          <ListSkeleton rows={10} className="mt-2 h-10" />
         ) : !exercises ? (
           <p className="text-danger text-sm">Couldn't load exercises.</p>
         ) : (

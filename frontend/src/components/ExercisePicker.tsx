@@ -4,7 +4,7 @@ import { useExercises } from "@/api/hooks";
 import type { Exercise } from "@/api/types";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
-import { Spinner } from "./Spinner";
+import { ListSkeleton } from "./Skeleton";
 
 interface ExercisePickerProps {
   onPick: (exercise: Exercise) => void;
@@ -49,7 +49,7 @@ export function ExercisePicker({ onPick, onClose }: ExercisePickerProps) {
         </div>
         <div className="overflow-y-auto">
           {isPending ? (
-            <Spinner />
+            <ListSkeleton rows={6} className="mx-4 my-3 h-6" />
           ) : !exercises ? (
             <p role="alert" className="text-danger p-6 text-center text-sm">
               Couldn't load exercises. Check your connection and try again.

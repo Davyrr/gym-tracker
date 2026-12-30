@@ -8,7 +8,7 @@ import {
   useWorkouts,
 } from "@/api/hooks";
 import { MuscleMap } from "@/components/MuscleMap";
-import { Spinner } from "@/components/Spinner";
+import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 import { formatDay, formatTime, plural } from "@/lib/format";
 import { WEEK_STEPS } from "@/lib/muscles";
 
@@ -27,7 +27,7 @@ export function Dashboard() {
       <section className="card mt-6 p-6">
         <h2>Recent workouts</h2>
         {isPending ? (
-          <Spinner />
+          <ListSkeleton rows={5} className="mt-3 h-6" />
         ) : !workouts ? (
           <p className="text-danger mt-2 text-sm">Couldn't load your workouts.</p>
         ) : finished.length === 0 ? (
@@ -75,7 +75,9 @@ function MusclesThisWeek() {
     <section className="card mt-6 p-6" aria-labelledby="muscles-heading">
       <h2 id="muscles-heading">Muscles trained this week</h2>
       {isPending ? (
-        <Spinner />
+        <Skeleton>
+          <MuscleMap counts={[]} steps={WEEK_STEPS} />
+        </Skeleton>
       ) : !counts ? (
         <p className="text-danger mt-2 text-sm">Couldn't load this week's muscles.</p>
       ) : (

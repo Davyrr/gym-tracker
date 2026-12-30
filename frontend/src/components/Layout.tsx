@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
 import { useLogout, useMe } from "@/api/hooks";
 import { useTheme } from "@/hooks/useTheme";
@@ -10,6 +10,7 @@ export function Layout() {
   const { data: user } = useMe();
   const logout = useLogout();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleLogout = () => {
     logout.mutate(undefined, { onSuccess: () => void navigate("/") });
@@ -68,7 +69,10 @@ export function Layout() {
       </nav>
 
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <Outlet />
+        {/* The key restarts the fade for every new page. */}
+        <div key={pathname} className="page">
+          <Outlet />
+        </div>
       </main>
     </>
   );

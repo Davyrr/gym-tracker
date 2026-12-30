@@ -21,6 +21,9 @@ interface SetRowProps extends SetProps {
 export function SetRow({ set, number, workoutId, records = [] }: SetRowProps) {
   const [editing, setEditing] = useState(false);
   const saving = set.id < 0; // still on its way to the server
+  // Only sets logged just now slide in, not the ones that were already there.
+  const [isNew] = useState(saving);
+  const enter = isNew ? "set-enter" : "";
 
   const summary = (
     <>
@@ -34,14 +37,17 @@ export function SetRow({ set, number, workoutId, records = [] }: SetRowProps) {
 
   if (saving) {
     return (
-      <li className="text-faint flex items-baseline gap-3 py-1" aria-busy="true">
+      <li
+        className={`${enter} text-faint flex items-baseline gap-3 py-1`}
+        aria-busy="true"
+      >
         {summary}
       </li>
     );
   }
   if (!editing) {
     return (
-      <li className="flex items-center gap-2">
+      <li className={`${enter} flex items-center gap-2`}>
         <button
           type="button"
           aria-label={`Edit set ${number}`}
