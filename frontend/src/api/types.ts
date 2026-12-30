@@ -51,6 +51,8 @@ export interface WorkoutSet {
   id: number;
   exercise: number;
   exercise_name: string;
+  muscle_group: string;
+  muscle_group_label: string;
   order: number;
   weight_kg: string; // decimal as string
   reps: number;
@@ -92,6 +94,13 @@ export interface Suggestion {
   reps: number;
   kind: "increase" | "more_reps" | "repeat" | "deload";
   reason: string;
+}
+
+/** How many sets trained a muscle group. */
+export interface MuscleSets {
+  muscle_group: string;
+  label: string;
+  sets: number;
 }
 
 export type RecordKind = "weight" | "estimated_1rm" | "reps";

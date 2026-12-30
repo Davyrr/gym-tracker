@@ -26,6 +26,12 @@
   --color-record-line: var(--record-line);
   --color-on-record: var(--on-record);
 
+  --color-body: var(--line);
+  --color-muscle-0: var(--untrained);
+  --color-muscle-1: color-mix(in oklab, var(--accent) 35%, var(--untrained));
+  --color-muscle-2: color-mix(in oklab, var(--accent) 65%, var(--untrained));
+  --color-muscle-3: var(--accent);
+
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-solid: var(--danger-solid);
@@ -49,6 +55,7 @@
   --record-soft: #262010;
   --record-line: #5e4c17;
   --on-record: #1c1503;
+  --untrained: #39403d;
   --danger: #ff8078;
   --danger-soft: #2f1615;
   --danger-solid: #c9302a;
@@ -72,6 +79,7 @@
   --record-soft: #fdf4da;
   --record-line: #ecd48d;
   --on-record: #ffffff;
+  --untrained: #c5cdca;
   --danger: #c0261f;
   --danger-soft: #fdeceb;
   --danger-solid: #c0261f;
@@ -120,6 +128,9 @@
     rotate: -8deg;
     animation: stamp 0.25s 1.1s cubic-bezier(0.3, 0, 0.6, 1) backwards;
   }
+  .muscle {
+    animation: colour-in 0.9s ease-out;
+  }
   .record-badge {
     animation: stamp 0.25s cubic-bezier(0.3, 0, 0.6, 1) backwards;
   }
@@ -137,6 +148,12 @@
   }
   100% {
     translate: 0 -110%;
+  }
+}
+
+@keyframes colour-in {
+  from {
+    fill: var(--untrained);
   }
 }
 

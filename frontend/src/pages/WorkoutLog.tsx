@@ -6,6 +6,7 @@ import { useWorkout, useWorkoutRecords } from "@/api/hooks";
 import type { Exercise, NewRecord, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { FinishWorkout } from "@/components/FinishWorkout";
+import { MuscleMap } from "@/components/MuscleMap";
 import { NewRecords } from "@/components/NewRecords";
 import { RecordBanner } from "@/components/RecordBanner";
 import { RestTimer } from "@/components/RestTimer";
@@ -15,6 +16,7 @@ import { Spinner } from "@/components/Spinner";
 import { useRestTimer } from "@/hooks/useRestTimer";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
 import { formatDay, formatDuration, formatTime, plural } from "@/lib/format";
+import { countMuscleSets, WORKOUT_STEPS } from "@/lib/muscles";
 import { findBeatenRecord, type BeatenRecord } from "@/lib/records";
 
 export function WorkoutLog() {
@@ -87,6 +89,13 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
         <p className="text-muted mt-4 text-sm">
           Couldn't load the records from this workout.
         </p>
+      )}
+
+      {!workout.is_active && workout.sets.length > 0 && (
+        <section className="card mt-4 p-4" aria-labelledby="muscles-heading">
+          <h2 id="muscles-heading">Muscles trained</h2>
+          <MuscleMap counts={countMuscleSets(workout.sets)} steps={WORKOUT_STEPS} />
+        </section>
       )}
 
       {blocks.length === 0 ? (

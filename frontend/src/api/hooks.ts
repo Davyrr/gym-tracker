@@ -8,6 +8,7 @@ import type {
   MeResponse,
   NewExercise,
   LastPerformance,
+  MuscleSets,
   NewRecord,
   NewWorkoutSet,
   ProgressPoint,
@@ -29,6 +30,7 @@ export const queryKeys = {
   activeWorkout: ["workouts", "active"] as const,
   workout: (id: number) => ["workouts", id] as const,
   workoutRecords: (id: number) => ["workout-records", id] as const,
+  weeklyMuscles: ["weekly-muscles"] as const,
   lastPerformance: (exerciseId: number, excludeWorkoutId: number) =>
     ["last-performance", exerciseId, excludeWorkoutId] as const,
   suggestion: (exerciseId: number, excludeWorkoutId: number) =>
@@ -161,6 +163,15 @@ export function useWorkout(id: number) {
   });
 }
 
+/** Sets per muscle group since Monday, most first. */
+export function useWeeklyMuscles() {
+  return useQuery({
+    queryKey: queryKeys.weeklyMuscles,
+    queryFn: () => api.get<{ muscles: MuscleSets[] }>("/muscles/week/"),
+    select: (data) => data.muscles,
+  });
+}
+
 /** The personal records broken in a workout, each with the old best. */
 export function useWorkoutRecords(id: number) {
   return useQuery({
@@ -193,11 +204,12 @@ export function useStartWorkout() {
   });
 }
 
-/** Refresh the dashboard's lists, but not the workout detail caches. */
+/** Refresh everything on the dashboard, but not the workout detail caches. */
 function refreshWorkoutLists(queryClient: ReturnType<typeof useQueryClient>) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.workouts, exact: true }),
     queryClient.invalidateQueries({ queryKey: queryKeys.activeWorkout, exact: true }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.weeklyMuscles }),
   ]);
 }
 
@@ -286,6 +298,9 @@ export function useAddSet(workoutId: number) {
           id: tempId,
           exercise: input.exercise,
           exercise_name: input.exercise_name,
+          // Only used once the workout is finished, and by then it's saved.
+          muscle_group: "",
+          muscle_group_label: "",
           order: lastOrder + 1,
           weight_kg: input.weight_kg,
           reps: input.reps,

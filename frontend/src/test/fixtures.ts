@@ -45,6 +45,8 @@ export function makeSet(overrides: Partial<WorkoutSet> = {}): WorkoutSet {
     id: 100,
     exercise: bench.id,
     exercise_name: bench.name,
+    muscle_group: "chest",
+    muscle_group_label: "Chest",
     order: 1,
     weight_kg: "80.00",
     reps: 8,

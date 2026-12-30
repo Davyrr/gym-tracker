@@ -1,7 +1,20 @@
 import { Link, Navigate } from "react-router";
 
 import { useMe } from "@/api/hooks";
+import { BodyFigure } from "@/components/BodyFigure";
 import { Spinner } from "@/components/Spinner";
+import type { MuscleLevels } from "@/lib/muscles";
+
+// What the body map looks like after a few workouts.
+const EXAMPLE: MuscleLevels = {
+  chest: 3,
+  triceps: 2,
+  shoulders: 1,
+  back: 3,
+  biceps: 1,
+  quads: 2,
+  hamstrings: 1,
+};
 
 export function Home() {
   const { data: user, isPending } = useMe();
@@ -23,6 +36,7 @@ export function Home() {
           Log in
         </Link>
       </div>
+      <BodyFigure levels={EXAMPLE} className="mt-14 h-96" />
     </section>
   );
 }

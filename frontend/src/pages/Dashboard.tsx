@@ -1,8 +1,16 @@
 import { Link, useNavigate } from "react-router";
 
-import { useActiveWorkout, useMe, useStartWorkout, useWorkouts } from "@/api/hooks";
+import {
+  useActiveWorkout,
+  useMe,
+  useStartWorkout,
+  useWeeklyMuscles,
+  useWorkouts,
+} from "@/api/hooks";
+import { MuscleMap } from "@/components/MuscleMap";
 import { Spinner } from "@/components/Spinner";
 import { formatDay, formatTime, plural } from "@/lib/format";
+import { WEEK_STEPS } from "@/lib/muscles";
 
 export function Dashboard() {
   const { data: user } = useMe();
@@ -14,6 +22,7 @@ export function Dashboard() {
       <h1>Welcome, {user?.username}</h1>
 
       <WorkoutAction />
+      <MusclesThisWeek />
 
       <section className="card mt-6 p-6">
         <h2>Recent workouts</h2>
@@ -56,6 +65,30 @@ export function Dashboard() {
         )}
       </section>
     </>
+  );
+}
+
+function MusclesThisWeek() {
+  const { data: counts, isPending } = useWeeklyMuscles();
+
+  return (
+    <section className="card mt-6 p-6" aria-labelledby="muscles-heading">
+      <h2 id="muscles-heading">Muscles trained this week</h2>
+      {isPending ? (
+        <Spinner />
+      ) : !counts ? (
+        <p className="text-danger mt-2 text-sm">Couldn't load this week's muscles.</p>
+      ) : (
+        <>
+          {counts.length === 0 && (
+            <p className="text-muted mt-2 text-sm">
+              Nothing yet since Monday. Muscles light up here as you log sets.
+            </p>
+          )}
+          <MuscleMap counts={counts} steps={WEEK_STEPS} />
+        </>
+      )}
+    </section>
   );
 }
 
