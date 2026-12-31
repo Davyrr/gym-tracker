@@ -38,6 +38,11 @@ urlpatterns = [
     path("workouts/<int:pk>/records/", views.workout_records, name="api-workout-records"),
     path("workouts/<int:pk>/sets/", views.WorkoutSetCreate.as_view(), name="api-workout-sets"),
     path("muscles/week/", views.weekly_muscle_sets, name="api-weekly-muscle-sets"),
+    path(
+        "workouts/<int:pk>/exercises/<int:exercise_pk>/",
+        views.workout_exercise,
+        name="api-workout-exercise",
+    ),
     path("volume/weekly/", views.weekly_volume, name="api-weekly-volume"),
     path("sets/<int:pk>/", views.WorkoutSetDetail.as_view(), name="api-set-detail"),
 ]

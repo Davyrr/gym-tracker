@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Exercise, ExerciseSettings, Workout, WorkoutSet
+from .models import Exercise, ExerciseSettings, Workout, WorkoutExercise, WorkoutSet
 
 
 class ExerciseSerializer(serializers.ModelSerializer):
@@ -104,8 +104,20 @@ class PreviousSetSerializer(serializers.ModelSerializer):
         fields = ["weight_kg", "reps", "rpe"]
 
 
+class WorkoutExerciseSerializer(serializers.ModelSerializer):
+    """An exercise added to a workout, with the planned number of sets."""
+
+    exercise_name = serializers.CharField(source="exercise.name", read_only=True)
+
+    class Meta:
+        model = WorkoutExercise
+        fields = ["exercise", "exercise_name", "target_sets"]
+        read_only_fields = ["exercise"]
+
+
 class WorkoutDetailSerializer(DurationMixin, serializers.ModelSerializer):
     is_active = serializers.BooleanField(read_only=True)
+    exercises = WorkoutExerciseSerializer(many=True, read_only=True)
     sets = WorkoutSetSerializer(many=True, read_only=True)
 
     class Meta:
@@ -118,6 +130,7 @@ class WorkoutDetailSerializer(DurationMixin, serializers.ModelSerializer):
             "finished_at",
             "duration_seconds",
             "is_active",
+            "exercises",
             "sets",
         ]
         read_only_fields = ["date", "started_at", "finished_at"]

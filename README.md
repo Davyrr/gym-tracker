@@ -72,6 +72,7 @@ In development, the Vite dev server (hot reload) proxies `/api` to Django.
 | GET, PATCH, DELETE | `/api/workouts/:id/` | A workout with its sets; edit notes; discard |
 | POST | `/api/workouts/:id/finish/` | Finish a workout |
 | GET | `/api/workouts/:id/records/` | The records broken in that workout, and what they beat |
+| PUT, DELETE | `/api/workouts/:id/exercises/:exercise_id/` | Add an exercise with a planned number of sets, change the number, or take it out |
 | POST | `/api/workouts/:id/sets/` | Log a set (weight, reps, optional RPE) |
 | GET | `/api/muscles/week/` | Sets per muscle group since Monday |
 | GET | `/api/volume/weekly/?weeks=` | Training volume (weight × reps) and sets per week, for the last 12 weeks by default |
@@ -143,7 +144,8 @@ frontend/
 ## Data model
 
 ```
-User ─┬─< Workout ─< WorkoutSet >─ Exercise
+User ─┬─< Workout ─┬─< WorkoutSet >─ Exercise
+      │            └─< WorkoutExercise >─ Exercise
       ├─< Routine ─< RoutineExercise >─ Exercise
       ├─< ExerciseSettings >─ Exercise
       └─< Exercise (custom; built-ins have no owner)

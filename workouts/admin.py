@@ -6,6 +6,7 @@ from .models import (
     Routine,
     RoutineExercise,
     Workout,
+    WorkoutExercise,
     WorkoutSet,
 )
 
@@ -23,11 +24,17 @@ class WorkoutSetInline(admin.TabularInline):
     autocomplete_fields = ["exercise"]
 
 
+class WorkoutExerciseInline(admin.TabularInline):
+    model = WorkoutExercise
+    extra = 0
+    autocomplete_fields = ["exercise"]
+
+
 @admin.register(Workout)
 class WorkoutAdmin(admin.ModelAdmin):
     list_display = ["date", "user", "notes"]
     list_filter = ["date"]
-    inlines = [WorkoutSetInline]
+    inlines = [WorkoutExerciseInline, WorkoutSetInline]
 
 
 class RoutineExerciseInline(admin.TabularInline):

@@ -13,7 +13,15 @@ from rest_framework.decorators import api_view
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from .models import Equipment, Exercise, ExerciseSettings, MuscleGroup, Workout, WorkoutSet
+from .models import (
+    Equipment,
+    Exercise,
+    ExerciseSettings,
+    MuscleGroup,
+    Workout,
+    WorkoutExercise,
+    WorkoutSet,
+)
 from .progression import (
     DEFAULT_REP_MAX,
     DEFAULT_REP_MIN,
@@ -35,6 +43,7 @@ from .serializers import (
     SuggestionSerializer,
     WeeklyVolumeSerializer,
     WorkoutDetailSerializer,
+    WorkoutExerciseSerializer,
     WorkoutSetSerializer,
     WorkoutSummarySerializer,
 )
@@ -90,6 +99,12 @@ def user_workouts(request: Request):
     )
 
 
+def workouts_in_detail(request: Request):
+    """The same, plus the exercises added to each workout."""
+    exercises = WorkoutExercise.objects.select_related("exercise")
+    return user_workouts(request).prefetch_related(Prefetch("exercises", queryset=exercises))
+
+
 class WorkoutListCreate(generics.ListCreateAPIView):
     """GET: the user's workouts, newest first, with set count and volume.
     POST: start a new workout (409 if one is already in progress)."""
@@ -138,7 +153,7 @@ def conflict_with(active: Workout) -> Response:
 @api_view(["GET"])
 def active_workout(request: Request) -> Response:
     """The workout in progress, so the app can resume it, or null."""
-    workout = user_workouts(request).filter(finished_at__isnull=True).first()
+    workout = workouts_in_detail(request).filter(finished_at__isnull=True).first()
     return Response({"workout": WorkoutDetailSerializer(workout).data if workout else None})
 
 
@@ -149,12 +164,12 @@ class WorkoutDetail(generics.RetrieveUpdateDestroyAPIView):
     http_method_names = ["get", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
-        return user_workouts(self.request)
+        return workouts_in_detail(self.request)
 
 
 @api_view(["POST"])
 def finish_workout(request: Request, pk: int) -> Response:
-    workout = get_object_or_404(user_workouts(request), pk=pk)
+    workout = get_object_or_404(workouts_in_detail(request), pk=pk)
     if not workout.is_active:
         return Response(
             {"detail": "This workout is already finished."}, status=status.HTTP_400_BAD_REQUEST
@@ -166,6 +181,35 @@ def finish_workout(request: Request, pk: int) -> Response:
         )
     workout.finish()
     return Response(WorkoutDetailSerializer(workout).data)
+
+
+# ---- Planned sets ----------------------------------------------------------
+
+
+@api_view(["PUT", "DELETE"])
+def workout_exercise(request: Request, pk: int, exercise_pk: int) -> Response:
+    """PUT an exercise in the workout with the number of sets you plan to do, or
+    change that number later. DELETE takes it out again; logged sets stay."""
+    workout = get_object_or_404(Workout, pk=pk, user=request.user)
+    exercise = get_object_or_404(Exercise.objects.available_to(request.user), pk=exercise_pk)
+    if not workout.is_active:
+        return Response(
+            {"detail": "This workout is already finished."}, status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if request.method == "DELETE":
+        workout.exercises.filter(exercise=exercise).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    serializer = WorkoutExerciseSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    planned, created = WorkoutExercise.objects.update_or_create(
+        workout=workout, exercise=exercise, defaults=serializer.validated_data
+    )
+    return Response(
+        WorkoutExerciseSerializer(planned).data,
+        status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+    )
 
 
 # ---- Sets ------------------------------------------------------------------

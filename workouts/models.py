@@ -171,6 +171,30 @@ class WorkoutSet(models.Model):
         return estimate_1rm(self.weight_kg, self.reps)
 
 
+class WorkoutExercise(models.Model):
+    """An exercise added to a workout, with how many sets you plan to do.
+
+    The number is only a target: nothing stops you from doing fewer or more sets.
+    """
+
+    workout = models.ForeignKey(Workout, on_delete=models.CASCADE, related_name="exercises")
+    exercise = models.ForeignKey(Exercise, on_delete=models.CASCADE, related_name="+")
+    target_sets = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(20)]
+    )
+
+    class Meta:
+        ordering = ["workout", "id"]  # the order in which they were added
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workout", "exercise"], name="exercise_planned_once_per_workout"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.exercise}: {self.target_sets} sets"
+
+
 class Routine(models.Model):
     """A saved workout template, e.g. "Push day"."""
 
