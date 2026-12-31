@@ -60,6 +60,13 @@ export interface WorkoutSet {
   estimated_1rm: string;
 }
 
+/** An exercise added to a workout, with how many sets you plan to do. */
+export interface PlannedExercise {
+  exercise: number;
+  exercise_name: string;
+  target_sets: number;
+}
+
 export interface WorkoutDetail {
   id: number;
   date: string;
@@ -68,6 +75,7 @@ export interface WorkoutDetail {
   finished_at: string | null;
   duration_seconds: number | null;
   is_active: boolean;
+  exercises: PlannedExercise[]; // in the order they were added
   sets: WorkoutSet[];
 }
 

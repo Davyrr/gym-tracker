@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bench, makeSet, squat } from "@/test/fixtures";
+import { makePlan, makeSet, squat } from "@/test/fixtures";
 
 import { buildExerciseBlocks } from "./exerciseBlocks";
 
@@ -23,17 +23,21 @@ describe("buildExerciseBlocks", () => {
     expect(buildExerciseBlocks(sets)[0]?.sets.map((s) => s.id)).toEqual([1, 2]);
   });
 
-  it("adds picked exercises without sets at the end, without duplicates", () => {
+  it("adds planned exercises without sets at the end, without duplicates", () => {
     const blocks = buildExerciseBlocks(
       [makeSet()],
       [
-        { id: bench.id, name: bench.name },
-        { id: squat.id, name: squat.name },
+        makePlan({ target_sets: 4 }),
+        makePlan({ exercise: squat.id, exercise_name: squat.name, target_sets: 5 }),
       ],
     );
-    expect(blocks.map((b) => [b.name, b.sets.length])).toEqual([
-      ["Bench Press", 1],
-      ["Back Squat", 0],
+    expect(blocks.map((b) => [b.name, b.sets.length, b.targetSets])).toEqual([
+      ["Bench Press", 1, 4],
+      ["Back Squat", 0, 5],
     ]);
+  });
+
+  it("has no target for an exercise without a plan", () => {
+    expect(buildExerciseBlocks([makeSet()])[0]?.targetSets).toBeNull();
   });
 });

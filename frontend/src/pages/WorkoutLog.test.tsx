@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { bench, makeSet, makeWorkout, squat } from "@/test/fixtures";
@@ -98,31 +98,6 @@ describe("workout screen", () => {
     const benchCard = await screen.findByRole("region", { name: "Bench Press" });
     expect(benchCard).toHaveTextContent("82.5 kg × 6 @ 8.5");
     expect(screen.getByRole("region", { name: "Back Squat" })).toBeInTheDocument();
-  });
-
-  it("adds an exercise with the picker", async () => {
-    mockApi({
-      ...me,
-      ...library,
-      "GET /api/workouts/7/records/": () => ({ body: { records: [] } }),
-      "GET /api/workouts/7/": () => ({ body: makeWorkout() }),
-    });
-    const { user } = renderApp("/workouts/7");
-
-    expect(await screen.findByText(/add your first exercise/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "+ Add exercise" }));
-
-    const picker = await screen.findByRole("dialog", { name: "Choose an exercise" });
-    await user.type(within(picker).getByLabelText("Search exercises"), "squat");
-    await waitFor(() =>
-      expect(within(picker).queryByText("Bench Press")).not.toBeInTheDocument(),
-    );
-    await user.click(within(picker).getByRole("button", { name: /back squat/i }));
-
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Back Squat" })).toHaveTextContent(
-      "No sets yet.",
-    );
   });
 
   it("closes the picker with Escape", async () => {

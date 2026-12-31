@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { Suggestion, WorkoutSet } from "@/api/types";
-import { bench, makeSet, makeWorkout } from "@/test/fixtures";
+import { bench, makePlan, makeSet, makeWorkout } from "@/test/fixtures";
 import { mockApi, renderApp, testUser } from "@/test/utils";
 
 const me = { "GET /api/auth/me/": () => ({ body: { user: testUser } }) };
@@ -58,6 +58,10 @@ function workoutApi(
       sets.push(saved);
       return { status: 201, body: saved };
     },
+    [`PUT /api/workouts/7/exercises/${bench.id}/`]: () => ({
+      status: 201,
+      body: makePlan(),
+    }),
     ...extra,
   });
 }
@@ -66,6 +70,9 @@ const benchCard = () => screen.findByRole("region", { name: "Bench Press" });
 async function pickBench(user: ReturnType<typeof renderApp>["user"]) {
   await user.click(await screen.findByRole("button", { name: "+ Add exercise" }));
   await user.click(await screen.findByRole("button", { name: /bench press/i }));
+  const add = await screen.findByRole("button", { name: "Add exercise" });
+  await waitFor(() => expect(add).toBeEnabled());
+  await user.click(add);
   return benchCard();
 }
 const loggedSets = (card: HTMLElement) =>

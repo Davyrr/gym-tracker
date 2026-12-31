@@ -2,8 +2,13 @@ import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { ApiError } from "@/api/client";
-import { useWorkout, useWorkoutRecords } from "@/api/hooks";
-import type { Exercise, NewRecord, WorkoutDetail } from "@/api/types";
+import {
+  usePlanSets,
+  useRemoveExercise,
+  useWorkout,
+  useWorkoutRecords,
+} from "@/api/hooks";
+import type { NewRecord, WorkoutDetail } from "@/api/types";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { FinishWorkout } from "@/components/FinishWorkout";
 import { MuscleMap } from "@/components/MuscleMap";
@@ -12,6 +17,7 @@ import { RecordBanner } from "@/components/RecordBanner";
 import { RestTimer } from "@/components/RestTimer";
 import { SetEntry } from "@/components/SetEntry";
 import { SetRow } from "@/components/SetRow";
+import { SetsStepper } from "@/components/SetsStepper";
 import { Block, Skeleton } from "@/components/Skeleton";
 import { useRestTimer } from "@/hooks/useRestTimer";
 import { buildExerciseBlocks, type ExerciseBlock } from "@/lib/exerciseBlocks";
@@ -49,22 +55,15 @@ export function WorkoutLog() {
 }
 
 function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
-  // Exercises picked in this session that don't have a logged set yet.
-  const [pending, setPending] = useState<{ id: number; name: string }[]>([]);
   const [picking, setPicking] = useState(false);
-  const blocks = buildExerciseBlocks(workout.sets, pending);
+  // A finished workout only shows what you did, not what you had planned.
+  const blocks = buildExerciseBlocks(
+    workout.sets,
+    workout.is_active ? workout.exercises : [],
+  );
   const records = useWorkoutRecords(workout.id);
   const [beaten, clearBeaten] = useBeatenRecord(records.data);
   const rest = useRestTimer(workout.id);
-
-  const handlePick = (exercise: Exercise) => {
-    setPending((current) =>
-      current.some((e) => e.id === exercise.id)
-        ? current
-        : [...current, { id: exercise.id, name: exercise.name }],
-    );
-    setPicking(false);
-  };
 
   return (
     <>
@@ -149,9 +148,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutDetail }) {
 
       {workout.is_active && <RecordBanner record={beaten} onDone={clearBeaten} />}
 
-      {picking && (
-        <ExercisePicker onPick={handlePick} onClose={() => setPicking(false)} />
-      )}
+      {picking && <ExercisePicker workout={workout} onClose={() => setPicking(false)} />}
     </>
   );
 }
@@ -189,11 +186,40 @@ function ExerciseCard({
   canLog,
   onLogged,
 }: ExerciseCardProps) {
+  const plan = usePlanSets(workoutId, block.exerciseId);
+  // Show the number you just tapped while it's still being saved.
+  const target = plan.isPending ? plan.variables : block.targetSets;
+  const done = target !== null && block.sets.length >= target;
+
   return (
-    <section className="card p-4" aria-label={block.name}>
-      <h2>{block.name}</h2>
+    <section
+      className={`card p-4 ${done ? "border-accent" : ""}`}
+      aria-label={block.name}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2>{block.name}</h2>
+        {target !== null && (
+          <SetsStepper value={target} onChange={(sets) => plan.mutate(sets)}>
+            {done ? (
+              <span className="text-accent font-semibold">
+                Done, {plural(block.sets.length, "set")}
+              </span>
+            ) : (
+              `Set ${block.sets.length + 1} of ${target}`
+            )}
+          </SetsStepper>
+        )}
+      </div>
+      {plan.isError && (
+        <p role="alert" className="text-danger mt-2 text-sm">
+          Couldn't change the number of sets. Try again.
+        </p>
+      )}
       {block.sets.length === 0 ? (
-        <p className="text-muted mt-2 text-sm">No sets yet.</p>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="text-muted text-sm">No sets yet.</p>
+          {canLog && <RemoveExercise workoutId={workoutId} block={block} />}
+        </div>
       ) : (
         <ol className="mt-2 text-sm">
           {block.sets.map((set, index) => (
@@ -213,9 +239,39 @@ function ExerciseCard({
           exerciseId={block.exerciseId}
           exerciseName={block.name}
           sets={block.sets}
+          done={done}
           onLogged={onLogged}
         />
       )}
     </section>
+  );
+}
+
+/** For an exercise that was added by mistake or skipped. */
+function RemoveExercise({
+  workoutId,
+  block,
+}: {
+  workoutId: number;
+  block: ExerciseBlock;
+}) {
+  const remove = useRemoveExercise(workoutId, block.exerciseId);
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      {remove.isError && (
+        <p role="alert" className="text-danger">
+          Couldn't remove it.
+        </p>
+      )}
+      <button
+        type="button"
+        aria-label={`Remove ${block.name}`}
+        className="text-muted hover:text-danger py-1 underline"
+        disabled={remove.isPending}
+        onClick={() => remove.mutate()}
+      >
+        Remove
+      </button>
+    </div>
   );
 }

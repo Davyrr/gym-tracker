@@ -1,6 +1,7 @@
 import type {
   Exercise,
   NewRecord,
+  PlannedExercise,
   ProgressPoint,
   WorkoutDetail,
   WorkoutSet,
@@ -35,7 +36,17 @@ export function makeWorkout(overrides: Partial<WorkoutDetail> = {}): WorkoutDeta
     finished_at: null,
     duration_seconds: null,
     is_active: true,
+    exercises: [],
     sets: [],
+    ...overrides,
+  };
+}
+
+export function makePlan(overrides: Partial<PlannedExercise> = {}): PlannedExercise {
+  return {
+    exercise: bench.id,
+    exercise_name: bench.name,
+    target_sets: 3,
     ...overrides,
   };
 }

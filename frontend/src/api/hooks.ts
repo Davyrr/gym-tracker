@@ -11,6 +11,7 @@ import type {
   MuscleSets,
   NewRecord,
   NewWorkoutSet,
+  PlannedExercise,
   ProgressPoint,
   Suggestion,
   User,
@@ -217,6 +218,56 @@ function activeWorkoutIdFrom(error: unknown): number | null {
   if (!(error instanceof ApiError) || error.status !== 409) return null;
   const body = error.body as { active_workout_id?: unknown } | null;
   return typeof body?.active_workout_id === "number" ? body.active_workout_id : null;
+}
+
+// ---- Planned sets ---------------------------------------------------------
+
+/** Adds an exercise to the workout with a planned number of sets, or changes the number. */
+export function usePlanSets(workoutId: number, exerciseId: number) {
+  const queryClient = useQueryClient();
+  const key = queryKeys.workout(workoutId);
+  return useMutation({
+    // One at a time, so the last tap on plus or minus is also the last one saved.
+    scope: { id: `plan-sets:${workoutId}:${exerciseId}` },
+    mutationFn: (targetSets: number) =>
+      api.put<PlannedExercise>(`/workouts/${workoutId}/exercises/${exerciseId}/`, {
+        target_sets: targetSets,
+      }),
+    // A refetch that is already on its way would bring back the old number.
+    onMutate: () => queryClient.cancelQueries({ queryKey: key }),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<WorkoutDetail>(key, (current) => {
+        if (!current) return current;
+        const known = current.exercises.some((e) => e.exercise === saved.exercise);
+        return {
+          ...current,
+          exercises: known
+            ? current.exercises.map((e) => (e.exercise === saved.exercise ? saved : e))
+            : [...current.exercises, saved],
+        };
+      });
+    },
+  });
+}
+
+/** Takes an exercise out of the workout again. */
+export function useRemoveExercise(workoutId: number, exerciseId: number) {
+  const queryClient = useQueryClient();
+  const key = queryKeys.workout(workoutId);
+  return useMutation({
+    mutationFn: () => api.delete(`/workouts/${workoutId}/exercises/${exerciseId}/`),
+    onMutate: () => queryClient.cancelQueries({ queryKey: key }),
+    onSuccess: () => {
+      queryClient.setQueryData<WorkoutDetail>(key, (current) =>
+        current
+          ? {
+              ...current,
+              exercises: current.exercises.filter((e) => e.exercise !== exerciseId),
+            }
+          : current,
+      );
+    },
+  });
 }
 
 // ---- Sets ---------------------------------------------------------------

@@ -13,6 +13,8 @@ interface SetEntryProps {
   exerciseName: string;
   /** Sets already logged for this exercise in this workout. */
   sets: WorkoutSet[];
+  /** Whether the planned number of sets is reached. You can still log more. */
+  done?: boolean;
   /** Called whenever a set is logged, e.g. to start the rest timer. */
   onLogged?: () => void;
 }
@@ -29,6 +31,7 @@ export function SetEntry({
   exerciseId,
   exerciseName,
   sets,
+  done = false,
   onLogged,
 }: SetEntryProps) {
   const { data: last } = useLastPerformance(exerciseId, workoutId);
@@ -136,8 +139,11 @@ export function SetEntry({
       )}
 
       <div className="mt-3 flex gap-2">
-        <button type="submit" className="btn-primary flex-1 py-3">
-          Log set
+        <button
+          type="submit"
+          className={`${done ? "btn-secondary" : "btn-primary"} flex-1 py-3`}
+        >
+          {done ? "Log extra set" : "Log set"}
         </button>
         {lastLogged && (
           <button

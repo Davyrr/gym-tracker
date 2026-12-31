@@ -2,6 +2,11 @@ import type { PreviousSet } from "@/api/types";
 
 import { formatKg } from "./format";
 
+/** Planned sets for an exercise you haven't done before. */
+export const DEFAULT_TARGET_SETS = 3;
+/** The most sets the API accepts as a target. */
+export const MAX_TARGET_SETS = 20;
+
 export interface SetDraft {
   weight: string;
   reps: string;
