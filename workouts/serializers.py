@@ -187,3 +187,11 @@ class ProgressPointSerializer(serializers.ModelSerializer):
     class Meta:
         model = WorkoutSet
         fields = ["workout_id", "date", "set_id", "weight_kg", "reps", "estimated_1rm"]
+
+
+class WeeklyVolumeSerializer(serializers.Serializer):
+    """The training done in one week, starting on Monday."""
+
+    week_start = serializers.DateField()
+    volume_kg = serializers.DecimalField(max_digits=12, decimal_places=2)
+    sets = serializers.IntegerField()

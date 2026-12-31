@@ -1,11 +1,11 @@
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from itertools import groupby
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, DecimalField, F, Max, Prefetch, Sum, Value
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, TruncWeek
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -33,6 +33,7 @@ from .serializers import (
     PreviousSetSerializer,
     ProgressPointSerializer,
     SuggestionSerializer,
+    WeeklyVolumeSerializer,
     WorkoutDetailSerializer,
     WorkoutSetSerializer,
     WorkoutSummarySerializer,
@@ -362,7 +363,15 @@ def workout_records(request: Request, pk: int) -> Response:
     return Response({"records": NewRecordSerializer(records, many=True).data})
 
 
-# ---- Muscles ---------------------------------------------------------------
+# ---- Weekly totals ---------------------------------------------------------
+
+DEFAULT_VOLUME_WEEKS = 12
+MAX_VOLUME_WEEKS = 52
+
+
+def this_monday() -> date:
+    today = timezone.localdate()
+    return today - timedelta(days=today.weekday())
 
 
 @api_view(["GET"])
@@ -371,8 +380,7 @@ def weekly_muscle_sets(request: Request) -> Response:
 
     Each set counts for the main muscle of its exercise. The workout in progress
     is included, so the numbers go up while you train."""
-    today = timezone.localdate()
-    monday = today - timedelta(days=today.weekday())
+    monday = this_monday()
     rows = (
         WorkoutSet.objects.filter(workout__user=request.user, workout__date__gte=monday)
         .values(muscle_group=F("exercise__muscle_group"))
@@ -381,3 +389,40 @@ def weekly_muscle_sets(request: Request) -> Response:
     )
     muscles = [{**row, "label": MuscleGroup(row["muscle_group"]).label} for row in rows]
     return Response({"week_start": monday, "muscles": muscles})
+
+
+@api_view(["GET"])
+def weekly_volume(request: Request) -> Response:
+    """Training volume (weight x reps, in kg) and number of sets per week, oldest first.
+
+    ?weeks=<1-52> sets how far back to go, counting the current week. Weeks
+    without training are included as zeros, so a chart shows the gaps. Sets
+    without added weight count as sets but add no volume."""
+    try:
+        count = int(request.query_params.get("weeks", DEFAULT_VOLUME_WEEKS))
+    except ValueError:
+        count = 0
+    if not 1 <= count <= MAX_VOLUME_WEEKS:
+        return Response(
+            {"weeks": [f"Must be a whole number from 1 to {MAX_VOLUME_WEEKS}."]},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    monday = this_monday()
+    starts = [monday - timedelta(weeks=ago) for ago in reversed(range(count))]
+    rows = (
+        WorkoutSet.objects.filter(workout__user=request.user, workout__date__gte=starts[0])
+        .annotate(week_start=TruncWeek("workout__date"))
+        .values("week_start")
+        .annotate(
+            volume_kg=Sum(F("weight_kg") * F("reps"), output_field=DecimalField()),
+            sets=Count("id"),
+        )
+        .order_by("week_start")
+    )
+    by_week = {row["week_start"]: row for row in rows}
+    weeks = [
+        by_week.get(start, {"week_start": start, "volume_kg": Decimal("0"), "sets": 0})
+        for start in starts
+    ]
+    return Response({"weeks": WeeklyVolumeSerializer(weeks, many=True).data})

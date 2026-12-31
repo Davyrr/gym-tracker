@@ -74,6 +74,7 @@ In development, the Vite dev server (hot reload) proxies `/api` to Django.
 | GET | `/api/workouts/:id/records/` | The records broken in that workout, and what they beat |
 | POST | `/api/workouts/:id/sets/` | Log a set (weight, reps, optional RPE) |
 | GET | `/api/muscles/week/` | Sets per muscle group since Monday |
+| GET | `/api/volume/weekly/?weeks=` | Training volume (weight × reps) and sets per week, for the last 12 weeks by default |
 | PATCH, DELETE | `/api/sets/:id/` | Fix or remove a set |
 
 ## Getting started
